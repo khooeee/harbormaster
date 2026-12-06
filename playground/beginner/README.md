@@ -3,11 +3,14 @@
 Run these commands from `playground/beginner/` with Harbor installed and Docker running.
 
 ```sh
+# Oracle runs solution/solve.sh and creates /app/hello.txt. Expect a score of 1.
 harbor run -p tasks/hello-world -e docker -a oracle
+
+# nop does nothing and leaves /app/hello.txt missing. Expect a score of 0.
 harbor run -p tasks/hello-world -e docker -a nop
 ```
 
-Oracle runs `solution/solve.sh` to create `/app/hello.txt`. The `nop` agent leaves the file missing. Harbor runs `tests/test.sh` after each agent, so Oracle should score `1` and `nop` should score `0`.
+Harbor runs the same `tests/test.sh` after both agents. Neither agent calls a model.
 
 To try Codex, set `OPENAI_API_KEY` in your shell and use a model your API project can access.
 
