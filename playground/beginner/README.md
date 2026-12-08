@@ -32,3 +32,5 @@ harbor run -p tasks/hello-world -e docker -a terminus-2 -n 1 \
   --ak api_base=http://localhost:9931/v1 \
   --ak 'model_info={"max_input_tokens":57344,"max_output_tokens":8192,"input_cost_per_token":0,"output_cost_per_token":0}'
 ```
+
+Next, run a real benchmark on the same model in [`../humanevalfix`](../humanevalfix/README.md).
