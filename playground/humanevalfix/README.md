@@ -17,3 +17,5 @@ harbor run -d humanevalfix@1.0 -l 20 -n 2 -a terminus-2 \
 Each task scores 1 if its tests pass and 0 otherwise. The job's mean score is in `jobs/<run>/result.json`. Browse the trajectories with `harbor view jobs`.
 
 On 2026-12-07, qwen4-35b passed all 20 tasks (mean 1.0) in about 8 minutes. Drop `-l 20` to run all 164 tasks.
+
+Next, try harder terminal tasks on the same model in [`../terminal-bench-sample`](../terminal-bench-sample/README.md).
