@@ -2,17 +2,27 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { dialog, ipcMain, shell } from 'electron';
 import type { AppSettings } from '../shared/settings';
+import type { EphemeralState } from '../shared/ephemeral';
 import type { RunRequest } from '../shared/runRequest';
 import { listJobs } from './harbor/discoverJobs';
 import { readJobDetail } from './harbor/readJobDetail';
 import { readTrialDetail } from './harbor/readTrialDetail';
 import { benchmarksRoot, introRoot, repoRoot, settingsPath } from './paths';
+import { EphemeralStore } from './ephemeral';
 import { HarborRunner } from './runner/HarborRunner';
 import { SettingsStore } from './settings';
 
 const execFileAsync = promisify(execFile);
 
-export function registerIpc({ settings, runner }: { settings: SettingsStore; runner: HarborRunner }): void {
+export function registerIpc({
+  settings,
+  ephemeral,
+  runner,
+}: {
+  settings: SettingsStore;
+  ephemeral: EphemeralStore;
+  runner: HarborRunner;
+}): void {
   ipcMain.handle('jobs:list', async () => listJobs((await settings.get()).jobDirs));
   ipcMain.handle('jobs:detail', async (_event, jobPath: string) => readJobDetail(jobPath));
   ipcMain.handle('trial:detail', async (_event, trialPath: string) => readTrialDetail(trialPath));
@@ -34,6 +44,8 @@ export function registerIpc({ settings, runner }: { settings: SettingsStore; run
   ipcMain.handle('settings:get', () => settings.get());
   ipcMain.handle('paths:get', () => ({ repoRoot: repoRoot(), introRoot: introRoot(), benchmarksRoot: benchmarksRoot() }));
   ipcMain.handle('settings:update', async (_event, patch: Partial<AppSettings>) => settings.update(patch));
+  ipcMain.handle('ephemeral:get', () => ephemeral.get());
+  ipcMain.handle('ephemeral:update', async (_event, patch: Partial<EphemeralState>) => ephemeral.update(patch));
   ipcMain.handle('settings:open', async () => {
     await settings.update({});
     const file = settingsPath();

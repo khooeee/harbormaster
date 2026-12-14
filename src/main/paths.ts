@@ -18,3 +18,7 @@ export function benchmarksRoot(): string {
 export function settingsPath(): string {
   return path.join(app.getPath('userData'), 'settings.json');
 }
+
+export function ephemeralPath(): string {
+  return path.join(app.getPath('userData'), 'ephemeral.json');
+}

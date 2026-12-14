@@ -1,12 +1,14 @@
 import { app, BrowserWindow } from 'electron';
 import { createWindow } from './main/createWindow';
 import { registerIpc } from './main/registerIpc';
+import { EphemeralStore } from './main/ephemeral';
 import { HarborRunner } from './main/runner/HarborRunner';
 import { SettingsStore } from './main/settings';
 
 app.setName('Harbormaster');
 
 const settings = new SettingsStore();
+const ephemeral = new EphemeralStore();
 const runner = new HarborRunner();
 let mainWindow: BrowserWindow | null = null;
 
@@ -20,7 +22,7 @@ if (!app.requestSingleInstanceLock()) {
   });
 
   void app.whenReady().then(() => {
-    registerIpc({ settings, runner });
+    registerIpc({ settings, ephemeral, runner });
     mainWindow = createWindow();
     mainWindow.on('closed', () => {
       mainWindow = null;
