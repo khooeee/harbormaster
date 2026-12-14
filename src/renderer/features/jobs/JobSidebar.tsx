@@ -29,7 +29,6 @@ export function JobSidebar({
   return (
     <aside className="sidebar">
       <div className="sidebar-header">
-        <h1>Harbormaster</h1>
         <div className="sidebar-actions">
           <button className="primary" onClick={onNewRun}>New Run{activeRuns ? ` (${activeRuns})` : ''}</button>
           <HeaderMenu label={settings.theme === 'dark' ? 'Light theme' : 'Dark theme'} onSelect={onToggleTheme} />
