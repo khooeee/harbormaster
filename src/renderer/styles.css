@@ -76,7 +76,7 @@ pre {
 .resizer:hover, body.resizing .resizer { border-left-color: var(--accent); }
 body.resizing { cursor: col-resize; user-select: none; }
 .sidebar-header { padding: 14px; border-bottom: 1px solid var(--border); display: grid; gap: 8px; }
-.sidebar-actions { display: flex; gap: 8px; }
+.sidebar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .sidebar-actions .primary { flex: 1; }
 .header-menu { position: relative; }
 .header-menu > button { padding: 7px 12px; }
@@ -167,3 +167,18 @@ label.checkbox input { width: auto; }
 .invocation summary, .invocation pre { cursor: pointer; }
 .invocation pre { margin: 8px 0 0; }
 .invocation-hint { margin: 6px 0 0; font-size: 12px; }
+
+.benchmark-layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 14px; align-items: start; }
+.benchmark-list { display: grid; gap: 8px; align-content: start; }
+.benchmark-list .job-item { text-align: left; }
+.benchmark-detail { min-width: 0; }
+.benchmark-detail-body { display: grid; gap: 14px; }
+.benchmark-path { font-size: 12px; word-break: break-all; }
+.benchmark-tasks tbody tr { cursor: default; }
+.row-actions { display: flex; gap: 6px; justify-content: flex-end; }
+.row-actions button { padding: 3px 8px; font-size: 12px; }
+.cli-result { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: grid; gap: 8px; }
+.cli-result.ok { border-color: var(--pass); }
+.cli-result.error { border-color: var(--fail); }
+.cli-result header { display: flex; justify-content: space-between; align-items: center; }
+.cli-result pre { margin: 0; font-size: 12px; white-space: pre-wrap; word-break: break-word; max-height: 300px; overflow: auto; }

@@ -1,4 +1,4 @@
-export type RunKind = 'run' | 'resume';
+export type RunKind = 'run' | 'resume' | 'cli';
 export type RunStatus = 'running' | 'exited' | 'error' | 'stopped';
 
 export interface RunState {

@@ -3,4 +3,4 @@ out/
 .vite/
 dist/
 .DS_Store
-benchmarks/
+/benchmarks/

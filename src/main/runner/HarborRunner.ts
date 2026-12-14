@@ -44,6 +44,11 @@ export class HarborRunner {
     return this.launch('resume', harbor, args, jobPath, env, jobPath, path.dirname(jobPath));
   }
 
+  execCli(args: string[], cwd: string): RunState {
+    const harbor = findHarbor();
+    return this.launch('cli', harbor, args, cwd, { ...process.env }, null, null);
+  }
+
   stop(id: string): void {
     const run = this.runs.get(id);
     if (!run || run.state.status !== 'running') return;

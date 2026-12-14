@@ -9,9 +9,10 @@ export function JobSidebar({
   runs,
   settings,
   selectedJobPath,
-  showRun,
+  panelOpen,
   onSelectJob,
   onNewRun,
+  onNewBenchmark,
   onOpenSettings,
   onToggleTheme,
 }: {
@@ -19,9 +20,10 @@ export function JobSidebar({
   runs: RunState[];
   settings: AppSettings;
   selectedJobPath: string | null;
-  showRun: boolean;
+  panelOpen: boolean;
   onSelectJob: (path: string) => void;
   onNewRun: () => void;
+  onNewBenchmark: () => void;
   onOpenSettings: () => void;
   onToggleTheme: () => void;
 }) {
@@ -31,6 +33,7 @@ export function JobSidebar({
       <div className="sidebar-header">
         <div className="sidebar-actions">
           <button className="primary" onClick={onNewRun}>New Run{activeRuns ? ` (${activeRuns})` : ''}</button>
+          <button onClick={onNewBenchmark}>New Benchmark</button>
           <HeaderMenu
             items={[
               { label: settings.theme === 'dark' ? 'Light theme' : 'Dark theme', onSelect: onToggleTheme },
@@ -43,7 +46,7 @@ export function JobSidebar({
       <div className="job-list">
         {jobs.length === 0 && <p className="muted">No Harbor jobs found.</p>}
         {jobs.map((job) => (
-          <JobListItem key={job.path} job={job} selected={!showRun && job.path === selectedJobPath} onSelect={onSelectJob} />
+          <JobListItem key={job.path} job={job} selected={!panelOpen && job.path === selectedJobPath} onSelect={onSelectJob} />
         ))}
       </div>
     </aside>
