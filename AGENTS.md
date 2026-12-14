@@ -1,0 +1,32 @@
+# Harbormaster
+
+Electron app for running Harbor benchmarks and inspecting saved job results.
+
+## Checks
+
+- `npm run typecheck` — TypeScript check.
+- `npm test` — Node test runner for shared helpers.
+- `npm run package` — Electron Forge package build.
+- `npm run check` — all of the above.
+
+## Code map
+
+- `benchmarks/` — runnable Harbor benchmark definitions and local `jobs/` output. `jobs/` folders are gitignored.
+- `src/main.ts`, `src/main/createWindow.ts`, `src/main/registerIpc.ts` — Electron entry, window, and IPC handlers.
+- `src/main/harbor/` — Harbor job discovery and parsers for `config.json`, `result.json`, `lock.json`, trial results, trajectories, and log tails.
+- `src/main/runner/` — `harbor` CLI resolution and `harbor run` / `harbor jobs resume` process management.
+- `src/main/settings.ts`, `src/main/paths.ts` — persisted app settings and repo/benchmark paths.
+- `src/shared/` — IPC API types, Harbor result types, run request/state types, and pure helpers used by main, renderer, and tests.
+- `src/preload.ts` — typed `window.harbor` bridge.
+- `src/renderer/App.tsx` — app state and layout.
+- `src/renderer/features/jobs/` — job sidebar.
+- `src/renderer/features/job/` — job header, task table, and trial inspector.
+- `src/renderer/features/trial/` — trajectory, verifier, terminal, and log viewers.
+- `src/renderer/features/run/` — run form and run status cards.
+- `src/renderer/styles.css` — app styles.
+
+## Conventions
+
+- Keep files focused and under ~300 lines; prefer one export per file.
+- Do not commit `benchmarks/*/jobs/`; they are local Harbor output.
+- The app reads Harbor job folders directly; it does not require `harbor view` or a Python server for results.

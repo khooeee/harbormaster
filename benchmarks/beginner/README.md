@@ -1,6 +1,6 @@
-# Harbor beginner playground
+# Harbor beginner benchmark
 
-Run these commands from `playground/beginner/` with Harbor installed and Docker running.
+Run these commands from `benchmarks/beginner/` with Harbor installed and Docker running.
 
 ```sh
 # Oracle runs solution/solve.sh and creates /app/hello.txt. Expect a score of 1.

@@ -1,0 +1,39 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { harborRunArgs } from './harborRunArgs.ts';
+import type { RunRequest } from './runRequest.ts';
+
+const base: RunRequest = {
+  mode: 'dataset',
+  dataset: 'humanevalfix@1.0',
+  path: '',
+  taskLimit: 20,
+  concurrency: 2,
+  agent: 'terminus-2',
+  model: 'openai/qwen4-35b',
+  apiBase: 'http://localhost:9931/v1',
+  apiKey: 'dummy',
+  modelInfo: '{"max_input_tokens":57344}',
+  dockerPlatform: true,
+  jobsDir: '/tmp/jobs',
+};
+
+test('builds dataset run args', () => {
+  const args = harborRunArgs(base);
+  assert.deepEqual(args.slice(0, 2), ['run', '-d']);
+  assert.ok(args.includes('humanevalfix@1.0'));
+  assert.ok(args.includes('-l') && args.includes('20'));
+  assert.ok(args.includes('-n') && args.includes('2'));
+  assert.ok(args.includes('api_base=http://localhost:9931/v1'));
+  assert.ok(args.includes('model_info={"max_input_tokens":57344}'));
+  assert.ok(args.includes('--jobs-dir') && args.includes('/tmp/jobs'));
+  assert.ok(args.includes('--quiet'));
+});
+
+test('builds path run args and omits empty model_info', () => {
+  const args = harborRunArgs({ ...base, mode: 'path', path: '/tmp/task', dataset: '', modelInfo: '  ', taskLimit: null });
+  assert.ok(args.includes('-p') && args.includes('/tmp/task'));
+  assert.ok(!args.includes('-d'));
+  assert.ok(!args.some((arg) => arg.startsWith('model_info=')));
+  assert.ok(!args.includes('-l'));
+});

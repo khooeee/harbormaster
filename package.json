@@ -1,0 +1,43 @@
+{
+  "name": "harbormaster",
+  "productName": "Harbormaster",
+  "version": "0.1.0",
+  "description": "Desktop app for running and inspecting Harbor benchmarks",
+  "main": ".vite/build/main.cjs",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "start": "electron-forge start",
+    "typecheck": "tsc --noEmit --noUnusedLocals --noUnusedParameters",
+    "test": "node --experimental-strip-types --test src/**/*.test.ts",
+    "package": "electron-forge package",
+    "check": "npm run typecheck && npm test && npm run package"
+  },
+  "author": {
+    "name": "Chris Khoo",
+    "email": "chris.khoo@gmail.com"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@electron-forge/cli": "^8.0.1",
+    "@electron-forge/plugin-vite": "^8.0.1",
+    "@electron-forge/shared-types": "8.0.1",
+    "@types/node": "26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "45.7.0",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.2"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "allowScripts": {
+    "fsevents@2.3.3": true
+  }
+}
