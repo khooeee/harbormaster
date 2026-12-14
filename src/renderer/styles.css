@@ -78,8 +78,8 @@ body.resizing { cursor: col-resize; user-select: none; }
 .sidebar-header { padding: 14px; border-bottom: 1px solid var(--border); display: grid; gap: 8px; }
 .sidebar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .sidebar-actions .primary { flex: 1; }
-.header-menu { position: relative; }
-.header-menu > button { padding: 7px 12px; }
+.header-menu { position: relative; display: flex; }
+.header-menu > button { padding: 7px 12px; flex: 1; }
 .header-menu-dropdown {
   position: absolute;
   right: 0;
