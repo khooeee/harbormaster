@@ -6,7 +6,9 @@ import type { RunRequest } from '../shared/runRequest';
 import type { RunState } from '../shared/runState';
 import { JobDetailView } from './features/job/JobDetailView';
 import { JobSidebar } from './features/jobs/JobSidebar';
+import { SidebarResizer } from './features/jobs/SidebarResizer';
 import { RunPanel } from './features/run/RunPanel';
+import { useSidebarWidth } from './useSidebarWidth';
 
 export function App() {
   const [jobs, setJobs] = useState<JobSummary[]>([]);
@@ -17,6 +19,7 @@ export function App() {
   const [detail, setDetail] = useState<JobDetail | null>(null);
   const [detailError, setDetailError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [sidebarWidth, setSidebarWidth] = useSidebarWidth();
 
   const refresh = useCallback(async () => {
     const [nextSettings, nextJobs, nextRuns] = await Promise.all([
@@ -120,7 +123,7 @@ export function App() {
   }, [refresh]);
 
   return (
-    <div className="app">
+    <div className="app" style={{ gridTemplateColumns: `${sidebarWidth}px 7px 1fr` }}>
       <JobSidebar
         jobs={jobs}
         runs={runs}
@@ -131,6 +134,7 @@ export function App() {
         onNewRun={openRun}
         onAddJobsDir={addJobsDir}
       />
+      <SidebarResizer width={sidebarWidth} onResize={setSidebarWidth} />
       <main className="main">
         {showRun ? (
           <RunPanel runs={runs} settings={settings} onStart={startRun} onStop={stopRun} onClose={closeRun} />
