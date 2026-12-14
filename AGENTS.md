@@ -19,6 +19,7 @@ Electron app for running Harbor benchmarks and inspecting saved job results.
 - `src/shared/` — IPC API types, Harbor result types, run request/state types, and pure helpers used by main, renderer, and tests.
 - `src/preload.ts` — typed `window.harbor` bridge.
 - `src/renderer/App.tsx` — app state and layout.
+- `src/renderer/useSidebarWidth.ts`, `src/renderer/features/jobs/SidebarResizer.tsx` — resizable job sidebar width, persisted in localStorage.
 - `src/renderer/features/jobs/` — job sidebar.
 - `src/renderer/features/job/` — job header, task table, and trial inspector.
 - `src/renderer/features/trial/` — trajectory, verifier, terminal, and log viewers.

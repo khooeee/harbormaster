@@ -55,8 +55,11 @@ pre {
 .muted { color: var(--muted); }
 .error { color: var(--fail); }
 
-.app { display: grid; grid-template-columns: 320px 1fr; height: 100%; }
-.sidebar { border-right: 1px solid var(--border); background: var(--panel); display: flex; flex-direction: column; min-height: 0; }
+.app { display: grid; height: 100%; }
+.sidebar { background: var(--panel); display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.resizer { cursor: col-resize; border-left: 1px solid var(--border); }
+.resizer:hover, body.resizing .resizer { border-left-color: var(--accent); }
+body.resizing { cursor: col-resize; user-select: none; }
 .sidebar-header { padding: 14px; border-bottom: 1px solid var(--border); display: grid; gap: 8px; }
 .sidebar-header h1 { font-size: 18px; margin: 0; }
 .job-list { overflow: auto; padding: 10px; display: grid; gap: 8px; align-content: start; }
