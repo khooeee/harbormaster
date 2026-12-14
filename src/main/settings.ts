@@ -1,0 +1,41 @@
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import type { AppSettings } from '../shared/settings';
+import { settingsPath } from './paths';
+
+const DEFAULT_SETTINGS: AppSettings = { jobDirs: [] };
+
+export class SettingsStore {
+  private settings: AppSettings = DEFAULT_SETTINGS;
+  private loaded = false;
+
+  async get(): Promise<AppSettings> {
+    if (!this.loaded) await this.load();
+    return this.settings;
+  }
+
+  async update(patch: Partial<AppSettings>): Promise<AppSettings> {
+    this.settings = { ...(await this.get()), ...patch };
+    await this.save();
+    return this.settings;
+  }
+
+  private async load(): Promise<void> {
+    try {
+      const raw = await readFile(settingsPath(), 'utf8');
+      const parsed = JSON.parse(raw) as Partial<AppSettings>;
+      this.settings = {
+        jobDirs: Array.isArray(parsed.jobDirs) ? parsed.jobDirs.filter((dir): dir is string => typeof dir === 'string') : [],
+      };
+    } catch {
+      this.settings = DEFAULT_SETTINGS;
+    }
+    this.loaded = true;
+  }
+
+  private async save(): Promise<void> {
+    const file = settingsPath();
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, JSON.stringify(this.settings, null, 2), 'utf8');
+  }
+}

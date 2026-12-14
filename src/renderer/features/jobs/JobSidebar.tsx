@@ -1,0 +1,42 @@
+import type { AppSettings } from '../../../shared/settings';
+import type { JobSummary } from '../../../shared/jobSummary';
+import type { RunState } from '../../../shared/runState';
+import { JobListItem } from './JobListItem';
+
+export function JobSidebar({
+  jobs,
+  runs,
+  settings,
+  selectedJobPath,
+  showRun,
+  onSelectJob,
+  onNewRun,
+  onAddJobsDir,
+}: {
+  jobs: JobSummary[];
+  runs: RunState[];
+  settings: AppSettings;
+  selectedJobPath: string | null;
+  showRun: boolean;
+  onSelectJob: (path: string) => void;
+  onNewRun: () => void;
+  onAddJobsDir: () => void;
+}) {
+  const activeRuns = runs.filter((run) => run.status === 'running').length;
+  return (
+    <aside className="sidebar">
+      <div className="sidebar-header">
+        <h1>Harbormaster</h1>
+        <button className="primary" onClick={onNewRun}>New Run{activeRuns ? ` (${activeRuns})` : ''}</button>
+        <button onClick={onAddJobsDir}>Add jobs folder</button>
+        {settings.jobDirs.length > 0 && <p className="muted">{settings.jobDirs.length} extra jobs folder{settings.jobDirs.length === 1 ? '' : 's'}</p>}
+      </div>
+      <div className="job-list">
+        {jobs.length === 0 && <p className="muted">No Harbor jobs found.</p>}
+        {jobs.map((job) => (
+          <JobListItem key={job.path} job={job} selected={!showRun && job.path === selectedJobPath} onSelect={onSelectJob} />
+        ))}
+      </div>
+    </aside>
+  );
+}

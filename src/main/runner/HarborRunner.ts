@@ -1,0 +1,117 @@
+import { spawn, type ChildProcess } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import { mkdir } from 'node:fs/promises';
+import path from 'node:path';
+import { BrowserWindow } from 'electron';
+import { harborResumeArgs } from '../../shared/harborResumeArgs';
+import { harborRunArgs } from '../../shared/harborRunArgs';
+import { harborRunEnv } from '../../shared/harborRunEnv';
+import type { RunRequest } from '../../shared/runRequest';
+import type { RunState } from '../../shared/runState';
+import { tailText } from '../../shared/tailText';
+import { findHarbor } from './findHarbor';
+
+interface ActiveRun {
+  state: RunState;
+  child: ChildProcess;
+  stopRequested: boolean;
+}
+
+const LOG_LIMIT = 200_000;
+
+export class HarborRunner {
+  private runs = new Map<string, ActiveRun>();
+
+  list(): RunState[] {
+    return [...this.runs.values()]
+      .map((run) => run.state)
+      .sort((a, b) => b.startedAt.localeCompare(a.startedAt));
+  }
+
+  async startRun(request: RunRequest): Promise<RunState> {
+    const harbor = findHarbor();
+    const args = harborRunArgs(request);
+    const env = harborRunEnv(request, process.env);
+    await mkdir(request.jobsDir, { recursive: true });
+    return this.launch('run', harbor, args, request.jobsDir, env, null, request.jobsDir);
+  }
+
+  async resumeJob(jobPath: string): Promise<RunState> {
+    const harbor = findHarbor();
+    const args = harborResumeArgs(jobPath);
+    const env = { ...process.env };
+    env.OPENAI_API_KEY = env.OPENAI_API_KEY || 'dummy';
+    return this.launch('resume', harbor, args, jobPath, env, jobPath, path.dirname(jobPath));
+  }
+
+  stop(id: string): void {
+    const run = this.runs.get(id);
+    if (!run || run.state.status !== 'running') return;
+    run.stopRequested = true;
+    run.child.kill('SIGINT');
+  }
+
+  private launch(kind: RunState['kind'], command: string, args: string[], cwd: string, env: NodeJS.ProcessEnv, jobPath: string | null, jobsDir: string | null): RunState {
+    const id = randomUUID();
+    const state: RunState = {
+      id,
+      kind,
+      command: [command, ...args],
+      cwd,
+      status: 'running',
+      exitCode: null,
+      signal: null,
+      startedAt: new Date().toISOString(),
+      finishedAt: null,
+      log: '',
+      jobPath,
+      jobsDir,
+      error: null,
+    };
+    const child = spawn(command, args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
+    const run: ActiveRun = { state, child, stopRequested: false };
+    this.runs.set(id, run);
+
+    child.stdout?.on('data', (chunk: Buffer) => this.append(id, chunk.toString('utf8')));
+    child.stderr?.on('data', (chunk: Buffer) => this.append(id, chunk.toString('utf8')));
+    child.on('error', (error) => {
+      state.error = error.message;
+      state.status = 'error';
+      state.finishedAt = new Date().toISOString();
+      this.emitState(state);
+      this.emitJobsChanged();
+    });
+    child.on('close', (code, signal) => {
+      state.exitCode = code;
+      state.signal = signal;
+      state.finishedAt = new Date().toISOString();
+      state.status = run.stopRequested || signal === 'SIGINT' ? 'stopped' : 'exited';
+      this.emitState(state);
+      this.emitJobsChanged();
+    });
+
+    this.emitState(state);
+    return state;
+  }
+
+  private append(id: string, chunk: string): void {
+    const run = this.runs.get(id);
+    if (!run) return;
+    run.state.log = tailText(run.state.log + chunk, LOG_LIMIT);
+    for (const window of BrowserWindow.getAllWindows()) {
+      window.webContents.send('run:chunk', { id, chunk });
+    }
+  }
+
+  private emitState(state: RunState): void {
+    for (const window of BrowserWindow.getAllWindows()) {
+      window.webContents.send('run:state', state);
+    }
+  }
+
+  private emitJobsChanged(): void {
+    for (const window of BrowserWindow.getAllWindows()) {
+      window.webContents.send('jobs:changed', {});
+    }
+  }
+}
