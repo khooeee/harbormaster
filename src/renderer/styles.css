@@ -164,4 +164,6 @@ label.checkbox input { width: auto; }
 .run-card header { display: flex; justify-content: space-between; gap: 10px; }
 .run-command, .run-log { margin: 0; font-size: 12px; }
 .invocation { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; }
+.invocation summary, .invocation pre { cursor: pointer; }
 .invocation pre { margin: 8px 0 0; }
+.invocation-hint { margin: 6px 0 0; font-size: 12px; }

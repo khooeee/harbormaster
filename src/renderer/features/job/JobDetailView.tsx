@@ -4,6 +4,7 @@ import type { RunState } from '../../../shared/runState';
 import { TaskTable } from './TaskTable';
 import { TrialInspector } from './TrialInspector';
 import { JobHeader } from './JobHeader';
+import { InvocationDetails } from './InvocationDetails';
 
 export function JobDetailView({
   detail,
@@ -24,16 +25,11 @@ export function JobDetailView({
   return (
     <div className="job-detail">
       <JobHeader detail={detail} activeRun={activeRun} onRefresh={onRefresh} onResume={onResume} onStopRun={onStopRun} />
+      {detail.invocation.length > 0 && <InvocationDetails command={detail.invocation} />}
       <div className={`job-body ${selectedTrialPath ? 'with-inspector' : ''}`}>
         <TaskTable trials={detail.trials} selectedPath={selectedTrialPath} onSelect={setSelectedTrialPath} />
         {selectedTrialPath && <TrialInspector trialPath={selectedTrialPath} onClose={() => setSelectedTrialPath(null)} />}
       </div>
-      {detail.invocation.length > 0 && (
-        <details className="invocation">
-          <summary>Command</summary>
-          <pre>{detail.invocation.join(' ')}</pre>
-        </details>
-      )}
     </div>
   );
 }
