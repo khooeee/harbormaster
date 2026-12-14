@@ -1,6 +1,7 @@
 import type { AppSettings } from '../../../shared/settings';
 import type { JobSummary } from '../../../shared/jobSummary';
 import type { RunState } from '../../../shared/runState';
+import { HeaderMenu } from './HeaderMenu';
 import { JobListItem } from './JobListItem';
 
 export function JobSidebar({
@@ -29,9 +30,11 @@ export function JobSidebar({
     <aside className="sidebar">
       <div className="sidebar-header">
         <h1>Harbormaster</h1>
-        <button className="primary" onClick={onNewRun}>New Run{activeRuns ? ` (${activeRuns})` : ''}</button>
+        <div className="sidebar-actions">
+          <button className="primary" onClick={onNewRun}>New Run{activeRuns ? ` (${activeRuns})` : ''}</button>
+          <HeaderMenu label={settings.theme === 'dark' ? 'Light theme' : 'Dark theme'} onSelect={onToggleTheme} />
+        </div>
         <button onClick={onAddJobsDir}>Add jobs folder</button>
-        <button onClick={onToggleTheme}>{settings.theme === 'dark' ? 'Light theme' : 'Dark theme'}</button>
         {settings.jobDirs.length > 0 && <p className="muted">{settings.jobDirs.length} extra jobs folder{settings.jobDirs.length === 1 ? '' : 's'}</p>}
       </div>
       <div className="job-list">
