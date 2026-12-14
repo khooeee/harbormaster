@@ -12,7 +12,7 @@ export function JobSidebar({
   showRun,
   onSelectJob,
   onNewRun,
-  onAddJobsDir,
+  onOpenSettings,
   onToggleTheme,
 }: {
   jobs: JobSummary[];
@@ -22,7 +22,7 @@ export function JobSidebar({
   showRun: boolean;
   onSelectJob: (path: string) => void;
   onNewRun: () => void;
-  onAddJobsDir: () => void;
+  onOpenSettings: () => void;
   onToggleTheme: () => void;
 }) {
   const activeRuns = runs.filter((run) => run.status === 'running').length;
@@ -31,9 +31,13 @@ export function JobSidebar({
       <div className="sidebar-header">
         <div className="sidebar-actions">
           <button className="primary" onClick={onNewRun}>New Run{activeRuns ? ` (${activeRuns})` : ''}</button>
-          <HeaderMenu label={settings.theme === 'dark' ? 'Light theme' : 'Dark theme'} onSelect={onToggleTheme} />
+          <HeaderMenu
+            items={[
+              { label: settings.theme === 'dark' ? 'Light theme' : 'Dark theme', onSelect: onToggleTheme },
+              { label: 'Open settings.json', onSelect: onOpenSettings },
+            ]}
+          />
         </div>
-        <button onClick={onAddJobsDir}>Add jobs folder</button>
         {settings.jobDirs.length > 0 && <p className="muted">{settings.jobDirs.length} extra jobs folder{settings.jobDirs.length === 1 ? '' : 's'}</p>}
       </div>
       <div className="job-list">

@@ -123,12 +123,9 @@ export function App() {
     setSettings(await window.harbor.updateSettings({ theme: settings.theme === 'dark' ? 'light' : 'dark' }));
   }, [settings.theme]);
 
-  const addJobsDir = useCallback(async () => {
-    const picked = await window.harbor.pickFolder();
-    if (!picked) return;
-    await window.harbor.addJobDir(picked);
-    await refresh();
-  }, [refresh]);
+  const openSettings = useCallback(() => {
+    void window.harbor.openSettings();
+  }, []);
 
   return (
     <div className="app" style={{ gridTemplateColumns: `${sidebarWidth}px 7px 1fr` }}>
@@ -140,7 +137,7 @@ export function App() {
         showRun={showRun}
         onSelectJob={selectJob}
         onNewRun={openRun}
-        onAddJobsDir={addJobsDir}
+        onOpenSettings={openSettings}
         onToggleTheme={toggleTheme}
       />
       <SidebarResizer width={sidebarWidth} onResize={setSidebarWidth} />

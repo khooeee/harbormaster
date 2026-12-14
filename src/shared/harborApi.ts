@@ -18,8 +18,7 @@ export interface HarborApi {
   getSettings(): Promise<AppSettings>;
   getPaths(): Promise<AppPaths>;
   updateSettings(patch: Partial<AppSettings>): Promise<AppSettings>;
-  addJobDir(path: string): Promise<AppSettings>;
-  removeJobDir(path: string): Promise<AppSettings>;
+  openSettings(): Promise<void>;
   onRunChunk(cb: (payload: { id: string; chunk: string }) => void): () => void;
   onRunState(cb: (payload: RunState) => void): () => void;
   onJobsChanged(cb: () => void): () => void;
