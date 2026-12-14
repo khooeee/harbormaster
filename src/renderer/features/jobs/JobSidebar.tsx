@@ -32,8 +32,8 @@ export function JobSidebar({
     <aside className="sidebar">
       <div className="sidebar-header">
         <div className="sidebar-actions">
-          <button className="primary" onClick={onNewRun}>New Run{activeRuns ? ` (${activeRuns})` : ''}</button>
           <button onClick={onNewBenchmark}>New Benchmark</button>
+          <button className="primary" onClick={onNewRun}>New Run{activeRuns ? ` (${activeRuns})` : ''}</button>
           <HeaderMenu
             items={[
               { label: settings.theme === 'dark' ? 'Light theme' : 'Dark theme', onSelect: onToggleTheme },
