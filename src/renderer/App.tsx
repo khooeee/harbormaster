@@ -13,7 +13,7 @@ import { useSidebarWidth } from './useSidebarWidth';
 export function App() {
   const [jobs, setJobs] = useState<JobSummary[]>([]);
   const [runs, setRuns] = useState<RunState[]>([]);
-  const [settings, setSettings] = useState<AppSettings>({ jobDirs: [] });
+  const [settings, setSettings] = useState<AppSettings>({ jobDirs: [], theme: 'dark' });
   const [selectedJobPath, setSelectedJobPath] = useState<string | null>(null);
   const [showRun, setShowRun] = useState(false);
   const [detail, setDetail] = useState<JobDetail | null>(null);
@@ -32,6 +32,10 @@ export function App() {
     setRuns(nextRuns);
     setRefreshKey((key) => key + 1);
   }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = settings.theme;
+  }, [settings.theme]);
 
   useEffect(() => {
     void refresh();
@@ -115,6 +119,10 @@ export function App() {
     await window.harbor.stopRun(id);
   }, []);
 
+  const toggleTheme = useCallback(async () => {
+    setSettings(await window.harbor.updateSettings({ theme: settings.theme === 'dark' ? 'light' : 'dark' }));
+  }, [settings.theme]);
+
   const addJobsDir = useCallback(async () => {
     const picked = await window.harbor.pickFolder();
     if (!picked) return;
@@ -133,6 +141,7 @@ export function App() {
         onSelectJob={selectJob}
         onNewRun={openRun}
         onAddJobsDir={addJobsDir}
+        onToggleTheme={toggleTheme}
       />
       <SidebarResizer width={sidebarWidth} onResize={setSidebarWidth} />
       <main className="main">

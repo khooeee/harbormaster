@@ -13,6 +13,21 @@
   --info: #58a6ff;
 }
 
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f4f6f9;
+  --panel: #ffffff;
+  --panel-2: #eceff4;
+  --border: #d8dee7;
+  --text: #1d2534;
+  --muted: #5f6b7d;
+  --accent: #3b6fe0;
+  --pass: #1a9e6f;
+  --fail: #d64545;
+  --warn: #b97a1e;
+  --info: #2f6fd0;
+}
+
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; margin: 0; }
 body {
