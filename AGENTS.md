@@ -11,7 +11,8 @@ Electron app for running Harbor benchmarks and inspecting saved job results.
 
 ## Code map
 
-- `benchmarks/` — runnable Harbor benchmark definitions and local `jobs/` output. `jobs/` folders are gitignored.
+- `intro/` — runnable Harbor benchmark definitions. `jobs/` folders inside are gitignored.
+- `benchmarks/` — gitignored local folder for Harbor job output; the app monitors it for saved runs.
 - `src/main.ts`, `src/main/createWindow.ts`, `src/main/registerIpc.ts` — Electron entry, window, and IPC handlers.
 - `src/main/harbor/` — Harbor job discovery and parsers for `config.json`, `result.json`, `lock.json`, trial results, trajectories, and log tails.
 - `src/main/runner/` — `harbor` CLI resolution and `harbor run` / `harbor jobs resume` process management.
@@ -29,5 +30,5 @@ Electron app for running Harbor benchmarks and inspecting saved job results.
 ## Conventions
 
 - Keep files focused and under ~300 lines; prefer one export per file.
-- Do not commit `benchmarks/*/jobs/`; they are local Harbor output.
+- Do not commit `intro/*/jobs/` or anything under `benchmarks/`; they are local Harbor output.
 - The app reads Harbor job folders directly; it does not require `harbor view` or a Python server for results.

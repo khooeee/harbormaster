@@ -4,7 +4,7 @@ import type { RunRequest } from '../shared/runRequest';
 import { listJobs, normalizeJobsDir } from './harbor/discoverJobs';
 import { readJobDetail } from './harbor/readJobDetail';
 import { readTrialDetail } from './harbor/readTrialDetail';
-import { benchmarksRoot, repoRoot } from './paths';
+import { benchmarksRoot, introRoot, repoRoot } from './paths';
 import { HarborRunner } from './runner/HarborRunner';
 import { SettingsStore } from './settings';
 
@@ -28,7 +28,7 @@ export function registerIpc({ settings, runner }: { settings: SettingsStore; run
   });
 
   ipcMain.handle('settings:get', () => settings.get());
-  ipcMain.handle('paths:get', () => ({ repoRoot: repoRoot(), benchmarksRoot: benchmarksRoot() }));
+  ipcMain.handle('paths:get', () => ({ repoRoot: repoRoot(), introRoot: introRoot(), benchmarksRoot: benchmarksRoot() }));
   ipcMain.handle('settings:update', async (_event, patch: Partial<AppSettings>) => settings.update(patch));
 
   ipcMain.handle('jobDirs:add', async (_event, input: string) => {

@@ -47,9 +47,9 @@ export function RunPanel({
     let source = dataset;
     if (mode === 'path') {
       const parts = taskPath.split('/');
-      const benchmarkIndex = parts.indexOf('benchmarks');
-      source = benchmarkIndex >= 0 && parts[benchmarkIndex + 1]
-        ? parts[benchmarkIndex + 1]
+      const rootIndex = parts.findIndex((part) => part === 'intro' || part === 'benchmarks');
+      source = rootIndex >= 0 && parts[rootIndex + 1]
+        ? parts[rootIndex + 1]
         : parts.filter(Boolean).pop() ?? 'custom';
     }
     return `${paths.benchmarksRoot}/${datasetSlug(source)}/jobs`;

@@ -9,17 +9,17 @@ npm install
 npm start
 ```
 
-The app discovers Harbor jobs under `benchmarks/*/jobs/` and can add external jobs folders. Use **New Run** to launch `harbor run` or resume an incomplete job with `harbor jobs resume`.
+The app discovers Harbor jobs under `intro/*/jobs/` and `benchmarks/*/jobs/`, and can add external jobs folders. Use **New Run** to launch `harbor run` or resume an incomplete job with `harbor jobs resume`.
 
-## Benchmarks
+## Intro benchmarks
 
-`benchmarks/` contains runnable Harbor benchmark definitions:
+`intro/` contains runnable Harbor benchmark definitions:
 
-- `benchmarks/beginner/` — one hello-world task for Oracle/nop/Codex/local models.
-- `benchmarks/humanevalfix/` — HumanEvalFix registry benchmark on a local model.
-- `benchmarks/terminal-bench-sample/` — Terminal-Bench 2.0 sample on a local model.
+- `intro/beginner/` — one hello-world task for Oracle/nop/Codex/local models.
+- `intro/humanevalfix/` — HumanEvalFix registry benchmark on a local model.
+- `intro/terminal-bench-sample/` — Terminal-Bench 2.0 sample on a local model.
 
-Saved `jobs/` output is gitignored.
+`benchmarks/` is a gitignored local folder for job output; the app monitors it for saved runs.
 
 ## Checks
 
