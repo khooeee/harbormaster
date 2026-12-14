@@ -16,11 +16,11 @@ Electron app for running Harbor benchmarks and inspecting saved job results.
 - `src/main.ts`, `src/main/createWindow.ts`, `src/main/registerIpc.ts` — Electron entry, window, and IPC handlers.
 - `src/main/harbor/` — Harbor job discovery and parsers for `config.json`, `result.json`, `lock.json`, trial results, trajectories, and log tails.
 - `src/main/runner/` — `harbor` CLI resolution and `harbor run` / `harbor jobs resume` process management.
-- `src/main/settings.ts`, `src/main/paths.ts` — persisted app settings and repo/benchmark paths.
+- `src/main/settings.ts`, `src/main/ephemeral.ts`, `src/main/paths.ts` — persisted app settings, ephemeral UI state (`ephemeral.json`), and repo/benchmark paths.
 - `src/shared/` — IPC API types, Harbor result types, run request/state types, and pure helpers used by main, renderer, and tests.
 - `src/preload.ts` — typed `window.harbor` bridge.
 - `src/renderer/App.tsx` — app state and layout.
-- `src/renderer/useSidebarWidth.ts`, `src/renderer/features/jobs/SidebarResizer.tsx` — resizable job sidebar width, persisted in localStorage.
+- `src/renderer/useSidebarWidth.ts`, `src/renderer/features/jobs/SidebarResizer.tsx` — resizable job sidebar width, persisted in `ephemeral.json`.
 - `src/renderer/features/jobs/` — job sidebar.
 - `src/renderer/features/job/` — job header, task table, and trial inspector.
 - `src/renderer/features/trial/` — trajectory, verifier, terminal, and log viewers.

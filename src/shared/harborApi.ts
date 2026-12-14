@@ -1,6 +1,7 @@
 import type { JobDetail } from './jobDetail';
 import type { JobSummary } from './jobSummary';
 import type { AppPaths } from './appPaths';
+import type { EphemeralState } from './ephemeral';
 import type { AppSettings } from './settings';
 import type { RunRequest } from './runRequest';
 import type { RunState } from './runState';
@@ -18,6 +19,8 @@ export interface HarborApi {
   getSettings(): Promise<AppSettings>;
   getPaths(): Promise<AppPaths>;
   updateSettings(patch: Partial<AppSettings>): Promise<AppSettings>;
+  getEphemeral(): Promise<EphemeralState>;
+  updateEphemeral(patch: Partial<EphemeralState>): Promise<EphemeralState>;
   openSettings(): Promise<void>;
   onRunChunk(cb: (payload: { id: string; chunk: string }) => void): () => void;
   onRunState(cb: (payload: RunState) => void): () => void;
