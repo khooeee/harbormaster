@@ -3,7 +3,7 @@ import path from 'node:path';
 import type { AppSettings } from '../shared/settings';
 import { settingsPath } from './paths';
 
-const DEFAULT_SETTINGS: AppSettings = { jobDirs: [] };
+const DEFAULT_SETTINGS: AppSettings = { jobDirs: [], theme: 'dark' };
 
 export class SettingsStore {
   private settings: AppSettings = DEFAULT_SETTINGS;
@@ -26,6 +26,7 @@ export class SettingsStore {
       const parsed = JSON.parse(raw) as Partial<AppSettings>;
       this.settings = {
         jobDirs: Array.isArray(parsed.jobDirs) ? parsed.jobDirs.filter((dir): dir is string => typeof dir === 'string') : [],
+        theme: parsed.theme === 'light' ? 'light' : 'dark',
       };
     } catch {
       this.settings = DEFAULT_SETTINGS;
