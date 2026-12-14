@@ -2,7 +2,7 @@
 
 `terminal-bench-sample@2.0` is a 10-task sample from Terminal-Bench 2.0 covering systems administration, debugging, compilation, and security in Docker containers. Deterministic verifiers grade each task, so a local model costs nothing to run.
 
-Harbor downloads the tasks from its registry, so this folder has no `tasks/`. Run the command from `benchmarks/terminal-bench-sample/` with Docker running. Serve `qwen4-35b` through an OpenAI-compatible API at `http://localhost:9931/v1`, the same setup as the beginner and HumanEvalFix benchmarks.
+Harbor downloads the tasks from its registry, so this folder has no `tasks/`. Run the command from `intro/terminal-bench-sample/` with Docker running. Serve `qwen4-35b` through an OpenAI-compatible API at `http://localhost:9931/v1`, the same setup as the beginner and HumanEvalFix benchmarks.
 
 Set `DOCKER_DEFAULT_PLATFORM=linux/amd64` on Apple Silicon because the prebuilt task images target `amd64`.
 

@@ -7,6 +7,10 @@ export function repoRoot(): string {
   return path.resolve(__dirname, '..', '..');
 }
 
+export function introRoot(): string {
+  return path.join(repoRoot(), 'intro');
+}
+
 export function benchmarksRoot(): string {
   return path.join(repoRoot(), 'benchmarks');
 }

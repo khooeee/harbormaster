@@ -1,12 +1,16 @@
-import { dialog, ipcMain } from 'electron';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { dialog, ipcMain, shell } from 'electron';
 import type { AppSettings } from '../shared/settings';
 import type { RunRequest } from '../shared/runRequest';
-import { listJobs, normalizeJobsDir } from './harbor/discoverJobs';
+import { listJobs } from './harbor/discoverJobs';
 import { readJobDetail } from './harbor/readJobDetail';
 import { readTrialDetail } from './harbor/readTrialDetail';
-import { benchmarksRoot, repoRoot } from './paths';
+import { benchmarksRoot, introRoot, repoRoot, settingsPath } from './paths';
 import { HarborRunner } from './runner/HarborRunner';
 import { SettingsStore } from './settings';
+
+const execFileAsync = promisify(execFile);
 
 export function registerIpc({ settings, runner }: { settings: SettingsStore; runner: HarborRunner }): void {
   ipcMain.handle('jobs:list', async () => listJobs((await settings.get()).jobDirs));
@@ -28,21 +32,15 @@ export function registerIpc({ settings, runner }: { settings: SettingsStore; run
   });
 
   ipcMain.handle('settings:get', () => settings.get());
-  ipcMain.handle('paths:get', () => ({ repoRoot: repoRoot(), benchmarksRoot: benchmarksRoot() }));
+  ipcMain.handle('paths:get', () => ({ repoRoot: repoRoot(), introRoot: introRoot(), benchmarksRoot: benchmarksRoot() }));
   ipcMain.handle('settings:update', async (_event, patch: Partial<AppSettings>) => settings.update(patch));
-
-  ipcMain.handle('jobDirs:add', async (_event, input: string) => {
-    const normalized = await normalizeJobsDir(input);
-    if (!normalized) throw new Error('Choose a Harbor jobs folder, benchmark folder, or job folder.');
-    const current = await settings.get();
-    const jobDirs = [...new Set([...current.jobDirs, normalized])];
-    await settings.update({ jobDirs });
-    return settings.get();
-  });
-
-  ipcMain.handle('jobDirs:remove', async (_event, path: string) => {
-    const current = await settings.get();
-    await settings.update({ jobDirs: current.jobDirs.filter((dir) => dir !== path) });
-    return settings.get();
+  ipcMain.handle('settings:open', async () => {
+    await settings.update({});
+    const file = settingsPath();
+    if (process.platform === 'darwin') {
+      await execFileAsync('open', ['-a', 'Grok Build', file]);
+    } else {
+      await shell.openPath(file);
+    }
   });
 }

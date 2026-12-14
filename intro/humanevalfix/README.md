@@ -2,7 +2,7 @@
 
 [HumanEvalFix](https://huggingface.co/datasets/bigcode/humanevalpack) asks an agent to fix a bug in a small Python function. Unit tests grade each fix. There is no LLM judge, so a local model costs nothing to run.
 
-Harbor downloads the tasks from its registry, so this folder has no `tasks/`. Run the command from `benchmarks/humanevalfix/` with Docker running. Serve `qwen4-35b` through an OpenAI-compatible API at `http://localhost:9931/v1`, the same setup as the beginner benchmark.
+Harbor downloads the tasks from its registry, so this folder has no `tasks/`. Run the command from `intro/humanevalfix/` with Docker running. Serve `qwen4-35b` through an OpenAI-compatible API at `http://localhost:9931/v1`, the same setup as the beginner benchmark.
 
 ```sh
 export OPENAI_API_KEY="dummy"

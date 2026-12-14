@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 
-export function HeaderMenu({ label, onSelect }: { label: string; onSelect: () => void }) {
+export interface HeaderMenuItem {
+  label: string;
+  onSelect: () => void;
+}
+
+export function HeaderMenu({ items }: { items: HeaderMenuItem[] }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -18,14 +23,17 @@ export function HeaderMenu({ label, onSelect }: { label: string; onSelect: () =>
       <button aria-label="More actions" aria-expanded={open} onClick={() => setOpen((value) => !value)}>⋯</button>
       {open && (
         <div className="header-menu-dropdown">
-          <button
-            onClick={() => {
-              setOpen(false);
-              onSelect();
-            }}
-          >
-            {label}
-          </button>
+          {items.map((item) => (
+            <button
+              key={item.label}
+              onClick={() => {
+                setOpen(false);
+                item.onSelect();
+              }}
+            >
+              {item.label}
+            </button>
+          ))}
         </div>
       )}
     </div>
