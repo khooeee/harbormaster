@@ -4,6 +4,7 @@ import type { DatasetGroup } from '../../../shared/datasetGroup';
 import { datasetSlug } from '../../../shared/datasetSlug';
 import { defaultRunTarget } from '../../../shared/defaultRunTarget';
 import type { RunRequest } from '../../../shared/runRequest';
+import { RegistryPicker } from '../registry/RegistryPicker';
 
 const MODEL_INFO = '{"max_input_tokens":57344,"max_output_tokens":8192,"input_cost_per_token":0,"output_cost_per_token":0}';
 
@@ -76,7 +77,7 @@ export function RunPanel({
 
   const submit = async () => {
     setError(null);
-    if (mode === 'dataset' && !dataset.trim()) return setError('Dataset is required.');
+    if (mode === 'dataset' && !dataset.trim()) return setError('Choose a dataset.');
     if (mode === 'path' && !taskPath.trim()) return setError('Task path is required.');
     if (!jobsDir.trim()) return setError('Jobs directory is required.');
     try {
@@ -124,12 +125,14 @@ export function RunPanel({
               </select>
             </label>
           )}
-          {mode === 'dataset' ? (
+          {mode === 'dataset' && group && (
             <label>Dataset<input value={dataset} onChange={(event) => setDataset(event.target.value)} placeholder="humanevalfix@1.0" /></label>
-          ) : (
+          )}
+          {mode === 'path' && (
             <label>Task path<input value={taskPath} onChange={(event) => setTaskPath(event.target.value)} placeholder="/path/to/task-or-dataset" /></label>
           )}
         </div>
+        {mode === 'dataset' && !group && <RegistryPicker value={dataset} onChange={setDataset} />}
         <div className="field-row">
           <label>Max tasks (blank = all)<input value={taskLimit} onChange={(event) => setTaskLimit(event.target.value)} placeholder="all" /></label>
           <label>Concurrency<input value={concurrency} onChange={(event) => setConcurrency(event.target.value)} /></label>
