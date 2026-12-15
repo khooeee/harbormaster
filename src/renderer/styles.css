@@ -97,7 +97,7 @@ body.resizing { cursor: col-resize; user-select: none; }
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
 }
 .header-menu-dropdown button { border: 0; background: transparent; text-align: left; }
-.header-menu-dropdown button:hover { background: var(--panel-2); border-color: transparent; }
+.header-menu-dropdown button:hover, .header-menu-dropdown button.active { background: var(--panel-2); border-color: transparent; color: var(--text); }
 .context-menu {
   position: fixed;
   z-index: 20;
