@@ -112,7 +112,7 @@ export function RunPanel({
   return (
     <div className="run-panel">
       <header className="run-header">
-        <h2>New run{group ? ` · ${group.name}` : ''}</h2>
+        <h2>New run</h2>
         <button onClick={onClose}>Close</button>
       </header>
       <div className="run-form">
