@@ -1,5 +1,5 @@
 export interface AppPaths {
   repoRoot: string;
-  introRoot: string;
+  samplesRoot: string;
   datasetsRoot: string;
 }
