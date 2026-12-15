@@ -50,9 +50,16 @@ async function localTaskEntries(dir: string): Promise<DatasetTaskEntry[]> {
   return Promise.all(all.map(async (taskDir) => ({ name: await readTaskName(taskDir), digest: null, path: taskDir })));
 }
 
+async function runPathOf(dir: string): Promise<string | null> {
+  if ((await taskDirsIn(dir)).length > 0) return dir;
+  const nested = path.join(dir, 'tasks');
+  return (await taskDirsIn(nested)).length > 0 ? nested : null;
+}
+
 async function summarizeDataset(dir: string): Promise<DatasetSummary | null> {
   const fallbackName = await dirName(dir);
   const manifestPath = path.join(dir, DATASET_MANIFEST);
+  const runPath = await runPathOf(dir);
   if (await exists(manifestPath)) {
     try {
       const manifest = parseDatasetManifest(await readFile(manifestPath, 'utf8'));
@@ -63,17 +70,18 @@ async function summarizeDataset(dir: string): Promise<DatasetSummary | null> {
         description: manifest.description,
         taskCount: manifest.tasks.length,
         manifestPath,
+        runPath,
       };
     } catch {
-      return { path: dir, name: fallbackName, kind: 'dataset', description: '', taskCount: 0, manifestPath };
+      return { path: dir, name: fallbackName, kind: 'dataset', description: '', taskCount: 0, manifestPath, runPath };
     }
   }
   if (await exists(path.join(dir, TASK_CONFIG))) {
-    return { path: dir, name: await readTaskName(dir), kind: 'task', description: '', taskCount: 1, manifestPath: null };
+    return { path: dir, name: await readTaskName(dir), kind: 'task', description: '', taskCount: 1, manifestPath: null, runPath: dir };
   }
   const local = await localTaskEntries(dir);
   if (local.length === 0) return null;
-  return { path: dir, name: fallbackName, kind: 'dataset', description: '', taskCount: local.length, manifestPath: null };
+  return { path: dir, name: fallbackName, kind: 'dataset', description: '', taskCount: local.length, manifestPath: null, runPath };
 }
 
 async function datasetsIn(root: string): Promise<DatasetSummary[]> {
@@ -96,6 +104,7 @@ export async function listDatasets(): Promise<DatasetSummary[]> {
 export async function readDatasetDetail(dir: string): Promise<DatasetDetail | null> {
   const summary = await summarizeDataset(dir);
   if (!summary) return null;
+  if (summary.kind === 'task') return { ...summary, tasks: [{ name: summary.name, digest: null, path: dir }] };
   const { manifestPath } = summary;
   const tasks: DatasetTaskEntry[] = [];
 

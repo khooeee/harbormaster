@@ -1,3 +1,4 @@
+import type { DatasetSource } from './datasetSource';
 import type { JobStatus } from './jobStatus';
 
 export interface JobSummary {
@@ -7,6 +8,7 @@ export interface JobSummary {
   folder: string;
   jobsDir: string;
   dataset: string | null;
+  source: DatasetSource;
   agent: string | null;
   model: string | null;
   startedAt: string | null;

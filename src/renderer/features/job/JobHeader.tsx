@@ -1,17 +1,22 @@
 import { formatDateTime } from '../../../shared/formatDateTime';
 import { formatTokens } from '../../../shared/formatTokens';
 import type { JobDetail } from '../../../shared/jobDetail';
+import { runLabel } from '../../../shared/runLabel';
 import type { RunState } from '../../../shared/runState';
 
 export function JobHeader({
   detail,
+  datasetName,
   activeRun,
+  onOpenDataset,
   onRefresh,
   onResume,
   onStopRun,
 }: {
   detail: JobDetail;
+  datasetName: string | null;
   activeRun: RunState | null;
+  onOpenDataset: () => void;
   onRefresh: () => void;
   onResume: (jobPath: string) => void;
   onStopRun: (id: string) => void;
@@ -19,7 +24,11 @@ export function JobHeader({
   return (
     <header className="job-header">
       <div>
-        <h2>{detail.name}</h2>
+        <nav className="breadcrumb" aria-label="Breadcrumb">
+          {datasetName && <><button onClick={onOpenDataset}>{datasetName}</button> / </>}
+          {detail.name}
+        </nav>
+        <h2>{runLabel(detail)}</h2>
         <p className="muted">{detail.dataset ?? detail.folder} · {detail.agent ?? '—'} · {detail.model ?? '—'}</p>
         <p className="muted">{formatDateTime(detail.startedAt)} → {detail.finishedAt ? formatDateTime(detail.finishedAt) : 'unfinished'}</p>
       </div>

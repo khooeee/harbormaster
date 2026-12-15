@@ -1,15 +1,11 @@
 import path from 'node:path';
 import type { JobStatus } from '../../shared/jobStatus';
 import type { JobSummary } from '../../shared/jobSummary';
+import type { DatasetSource } from '../../shared/datasetSource';
+import { jobsFolder } from '../../shared/jobsFolder';
 import { readJsonFile } from './jsonFile';
 import type { HarborJobConfig, HarborJobResult } from './jobJson';
 import { num, text } from './unknown';
-
-function folderFromJobsDir(jobsDir: string): string {
-  const base = path.basename(jobsDir);
-  if (base === 'jobs') return path.basename(path.dirname(jobsDir)) || base;
-  return base;
-}
 
 function rewardCounts(evals: Record<string, { reward_stats?: { reward?: Record<string, string[]> } }> | undefined): { passed: number; graded: number } {
   let passed = 0;
@@ -30,6 +26,16 @@ function datasetLabel(config: HarborJobConfig | null): string | null {
   const task = config?.tasks?.[0];
   if (task?.source) return task.path ? `${task.source}:${task.path}` : task.source;
   return null;
+}
+
+function datasetSource(config: HarborJobConfig | null): DatasetSource {
+  const dataset = config?.datasets?.[0];
+  const task = config?.tasks?.[0];
+  return {
+    name: text(dataset?.name) ?? text(task?.source) ?? null,
+    version: text(dataset?.version) ?? text(dataset?.ref) ?? null,
+    path: text(dataset?.path) ?? text(task?.path) ?? null,
+  };
 }
 
 export async function summarizeJobDir(jobPath: string): Promise<JobSummary | null> {
@@ -63,9 +69,10 @@ export async function summarizeJobDir(jobPath: string): Promise<JobSummary | nul
     id: text(result?.id) ?? path.basename(jobPath),
     name: text(config?.job_name) ?? path.basename(jobPath),
     path: jobPath,
-    folder: folderFromJobsDir(jobsDir),
+    folder: jobsFolder(jobsDir),
     jobsDir,
     dataset: datasetLabel(config),
+    source: datasetSource(config),
     agent: text(config?.agents?.[0]?.name) ?? null,
     model: text(config?.agents?.[0]?.model_name) ?? null,
     startedAt: text(result?.started_at) ?? null,

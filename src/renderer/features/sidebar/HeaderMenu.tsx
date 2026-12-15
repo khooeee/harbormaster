@@ -5,7 +5,7 @@ export interface HeaderMenuItem {
   onSelect: () => void;
 }
 
-export function HeaderMenu({ items }: { items: HeaderMenuItem[] }) {
+export function HeaderMenu({ label, icon, items }: { label: string; icon: string; items: HeaderMenuItem[] }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -20,7 +20,7 @@ export function HeaderMenu({ items }: { items: HeaderMenuItem[] }) {
 
   return (
     <div className="header-menu" ref={ref}>
-      <button aria-label="More actions" aria-expanded={open} onClick={() => setOpen((value) => !value)}>⋯</button>
+      <button aria-label={label} title={label} aria-expanded={open} onClick={() => setOpen((value) => !value)}>{icon}</button>
       {open && (
         <div className="header-menu-dropdown">
           {items.map((item) => (

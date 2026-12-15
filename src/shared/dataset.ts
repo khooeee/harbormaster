@@ -8,6 +8,8 @@ export interface DatasetSummary {
   taskCount: number;
   /** Null for single tasks and for task folders without a dataset.toml. */
   manifestPath: string | null;
+  /** Path `harbor run -p` accepts: the folder directly holding the tasks. Null without local tasks. */
+  runPath: string | null;
 }
 
 export interface DatasetTaskEntry {

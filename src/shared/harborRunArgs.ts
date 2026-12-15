@@ -1,6 +1,6 @@
 import type { RunRequest } from './runRequest';
 
-export function harborRunArgs(request: RunRequest): string[] {
+export function harborRunArgs(request: RunRequest, jobName: string): string[] {
   const args = ['run'];
   if (request.mode === 'dataset') {
     args.push('-d', request.dataset);
@@ -13,6 +13,6 @@ export function harborRunArgs(request: RunRequest): string[] {
   if (request.apiBase) args.push('--ak', `api_base=${request.apiBase}`);
   const modelInfo = request.modelInfo.trim();
   if (modelInfo) args.push('--ak', `model_info=${modelInfo}`);
-  args.push('--jobs-dir', request.jobsDir, '--quiet');
+  args.push('--jobs-dir', request.jobsDir, '--job-name', jobName, '--quiet');
   return args;
 }

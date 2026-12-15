@@ -3,9 +3,12 @@ import { randomUUID } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { BrowserWindow } from 'electron';
+import { harborJobName } from '../../shared/harborJobName';
 import { harborResumeArgs } from '../../shared/harborResumeArgs';
 import { harborRunArgs } from '../../shared/harborRunArgs';
 import { harborRunEnv } from '../../shared/harborRunEnv';
+import type { DatasetSource } from '../../shared/datasetSource';
+import { requestSource } from '../../shared/requestSource';
 import type { RunRequest } from '../../shared/runRequest';
 import type { RunState } from '../../shared/runState';
 import { tailText } from '../../shared/tailText';
@@ -30,10 +33,12 @@ export class HarborRunner {
 
   async startRun(request: RunRequest): Promise<RunState> {
     const harbor = findHarbor();
-    const args = harborRunArgs(request);
+    // Named here so the run can be matched to its job before Harbor saves it.
+    const jobName = harborJobName(new Date());
+    const args = harborRunArgs(request, jobName);
     const env = harborRunEnv(request, process.env);
     await mkdir(request.jobsDir, { recursive: true });
-    return this.launch('run', harbor, args, request.jobsDir, env, null, request.jobsDir);
+    return this.launch('run', harbor, args, request.jobsDir, env, path.join(request.jobsDir, jobName), request.jobsDir, requestSource(request));
   }
 
   async resumeJob(jobPath: string): Promise<RunState> {
@@ -56,7 +61,7 @@ export class HarborRunner {
     run.child.kill('SIGINT');
   }
 
-  private launch(kind: RunState['kind'], command: string, args: string[], cwd: string, env: NodeJS.ProcessEnv, jobPath: string | null, jobsDir: string | null): RunState {
+  private launch(kind: RunState['kind'], command: string, args: string[], cwd: string, env: NodeJS.ProcessEnv, jobPath: string | null, jobsDir: string | null, source: DatasetSource | null = null): RunState {
     const id = randomUUID();
     const state: RunState = {
       id,
@@ -71,6 +76,7 @@ export class HarborRunner {
       log: '',
       jobPath,
       jobsDir,
+      source,
       error: null,
     };
     const child = spawn(command, args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
