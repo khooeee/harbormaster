@@ -55,12 +55,12 @@ export function useHarborData() {
     };
   }, [refresh]);
 
+  const anyRunActive = runs.some((run) => run.status === 'running');
   useEffect(() => {
-    if (runs.some((run) => run.status === 'running')) {
-      const timer = window.setInterval(() => void refresh(), 3_000);
-      return () => window.clearInterval(timer);
-    }
-  }, [runs, refresh]);
+    if (!anyRunActive) return;
+    const timer = window.setInterval(() => void refresh(), 3_000);
+    return () => window.clearInterval(timer);
+  }, [anyRunActive, refresh]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = settings.theme;
