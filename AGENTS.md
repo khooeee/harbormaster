@@ -13,7 +13,8 @@ Electron app for running Harbor benchmarks and inspecting saved job results.
 
 - `intro/` — runnable Harbor benchmark definitions. `jobs/` folders inside are gitignored.
 - `datasets/` — gitignored local folder for new datasets and Harbor job output; the app monitors it for saved runs.
-- `src/main.ts`, `src/main/createWindow.ts`, `src/main/registerIpc.ts` — Electron entry, window, and IPC handlers.
+- `assets/` — app icon: `icon.svg` is the source, `icon.png` is the dev Dock icon, `icon.icns` is the packaged icon. The SVG uses lighting filters, so render it with Chromium.
+- `src/main.ts`, `src/main/createWindow.ts`, `src/main/registerIpc.ts`, `src/main/applyDevDockIcon.ts` — Electron entry, window, IPC handlers, and dev Dock icon.
 - `src/main/harbor/` — Harbor job discovery and parsers for `config.json`, `result.json`, `lock.json`, trial results, trajectories, and log tails.
 - `src/main/runner/` — `harbor` CLI resolution and `harbor run` / `harbor jobs resume` / ad-hoc CLI process management.
 - `src/main/datasets/` — dataset and task discovery under `intro/` and `datasets/` (task.toml/dataset.toml scanning) and short-lived `harbor` CLI commands (init/add/remove/sync).

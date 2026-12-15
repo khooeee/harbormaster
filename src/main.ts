@@ -1,4 +1,5 @@
 import { app, BrowserWindow } from 'electron';
+import { applyDevDockIcon } from './main/applyDevDockIcon';
 import { createWindow } from './main/createWindow';
 import { registerIpc } from './main/registerIpc';
 import { EphemeralStore } from './main/ephemeral';
@@ -22,6 +23,7 @@ if (!app.requestSingleInstanceLock()) {
   });
 
   void app.whenReady().then(() => {
+    applyDevDockIcon();
     registerIpc({ settings, ephemeral, runner });
     mainWindow = createWindow();
     mainWindow.on('closed', () => {
