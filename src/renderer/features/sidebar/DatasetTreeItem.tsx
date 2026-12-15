@@ -37,9 +37,7 @@ export function DatasetTreeItem({
   const hasJobs = group.jobs.length > 0;
   const toggle = () => onSetExpanded(!expanded);
   const hidesSelectedJob = !expanded && group.jobs.some((job) => job.path === selectedJobPath);
-  // A run that has just started has no row of its own until Harbor saves its job.
-  const showsRunningJob = expanded && group.jobs.some((job) => job.status === 'running');
-  const status = group.running ? 'running' : group.jobs[0]?.status;
+  const latestStatus = group.jobs[0]?.status;
   const canDeleteDataset =
     group.dataset != null && datasetsRoot != null && group.dataset.path !== datasetsRoot && isInside(group.dataset.path, datasetsRoot);
 
@@ -75,11 +73,13 @@ export function DatasetTreeItem({
         >
           {hasJobs ? (expanded ? '▾' : '▸') : ''}
         </button>
-        {/* The running job's own row spins, so its dataset shows a still dot. */}
-        {group.running && !showsRunningJob ? (
+        {/* An expanded dataset's job rows show their own status, so its spot stays blank. */}
+        {expanded && hasJobs ? (
+          <span className="dot blank" />
+        ) : group.running ? (
           <RunningSpinner />
         ) : (
-          status && <span className={`dot status-${status}`} role="img" aria-label={status} />
+          latestStatus && <span className={`dot status-${latestStatus}`} role="img" aria-label={latestStatus} />
         )}
         <button
           className="tree-name"
