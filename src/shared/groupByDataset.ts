@@ -4,6 +4,7 @@ import type { JobSummary } from './jobSummary';
 import type { RunState } from './runState';
 import { datasetKey } from './datasetKey.ts';
 import { jobsFolder } from './jobsFolder.ts';
+import { liveJobStatus } from './liveJobStatus.ts';
 import { localDatasetKey } from './localDatasetKey.ts';
 
 function latestActivity(group: DatasetGroup): number {
@@ -25,8 +26,9 @@ export function groupByDataset(datasets: DatasetSummary[], jobs: JobSummary[], r
   }
   for (const job of jobs) {
     const group = groupFor(datasetKey(job.source, job.jobsDir, datasets), job.source.name ?? job.folder);
-    group.jobs.push(job);
-    if (job.status === 'running') group.running = true;
+    const status = liveJobStatus(job, runs);
+    group.jobs.push({ ...job, status });
+    if (status === 'running') group.running = true;
   }
   for (const run of runs) {
     if (run.kind === 'cli' || !run.jobsDir) continue;

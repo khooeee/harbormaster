@@ -70,6 +70,17 @@ test('a resumed run joins the dataset of its job', () => {
   assert.deepEqual(groups.map((group) => [group.key, group.running]), [['hef', true]]);
 });
 
+test("a job's own process decides whether it is running", () => {
+  const saved = job('/r/jobs', '2026-12-01', { name: 'hef' });
+  const statusWith = (status: JobSummary['status'], runStatus: RunState['status']) => {
+    const [group] = groupByDataset([], [{ ...saved, status }], [run('/r/jobs', { jobPath: saved.path, status: runStatus })]);
+    return [group.jobs[0].status, group.running];
+  };
+  assert.deepEqual(statusWith('incomplete', 'running'), ['running', true]);
+  assert.deepEqual(statusWith('running', 'stopped'), ['incomplete', false]);
+  assert.deepEqual(statusWith('finished', 'exited'), ['finished', false]);
+});
+
 test('a new run drops content digests and is empty without a dataset', () => {
   const [group] = groupByDataset([], [job('/r/jobs', '2026-12-01', { name: 'org/d', version: 'sha256:abc' })], []);
   assert.equal(defaultRunTarget(group).dataset, 'org/d');
