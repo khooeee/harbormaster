@@ -1,4 +1,6 @@
 import type { DatasetGroup } from '../../../shared/datasetGroup';
+import { datasetOrigin } from '../../../shared/datasetOrigin';
+import { datasetTooltip } from '../../../shared/datasetTooltip';
 import { JobListItem } from './JobListItem';
 import { RunningSpinner } from './RunningSpinner';
 
@@ -26,6 +28,7 @@ export function DatasetTreeItem({
   const hidesSelectedJob = !expanded && group.jobs.some((job) => job.path === selectedJobPath);
   // A run that has just started has no row of its own until Harbor saves its job.
   const showsRunningJob = expanded && group.jobs.some((job) => job.status === 'running');
+  const { origin } = datasetOrigin(group);
   return (
     <li>
       <div className={`tree-row ${selected || hidesSelectedJob ? 'selected' : ''}`}>
@@ -41,7 +44,7 @@ export function DatasetTreeItem({
         {group.running && !showsRunningJob && <RunningSpinner />}
         <button
           className="tree-name"
-          title={group.dataset?.path ?? group.name}
+          title={datasetTooltip(group)}
           aria-expanded={hasJobs ? expanded : undefined}
           onClick={() => {
             if (hasJobs) toggle();
@@ -50,6 +53,7 @@ export function DatasetTreeItem({
         >
           {group.name}
         </button>
+        {origin === 'registry' && <span className="badge">registry</span>}
         <button className="tree-add" aria-label={`New run of ${group.name}`} title="New run" onClick={onNewRun}>+</button>
       </div>
       {expanded && hasJobs && (
