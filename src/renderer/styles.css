@@ -129,7 +129,9 @@ body.resizing { cursor: col-resize; user-select: none; }
 .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 /* Negative margins keep the spinner in the same 7px column as a dot. */
 .spinner { flex: none; width: 11px; height: 11px; margin: 0 -2px; border: 2px solid var(--accent); border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; }
+/* Both take the same width, so the dataset name stays put when one replaces the other. */
 .tree-row .spinner { margin-right: 2px; }
+.tree-row .dot { margin-right: 4px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .main { min-width: 0; min-height: 0; overflow: auto; }
