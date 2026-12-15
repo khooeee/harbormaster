@@ -91,7 +91,6 @@ export function App() {
           onOpenDataset={() => group && openDataset(group.key)}
           onResume={resumeJob}
           onStopRun={stopRun}
-          onRefresh={refresh}
         />
       );
     }

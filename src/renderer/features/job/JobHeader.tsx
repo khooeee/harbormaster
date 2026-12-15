@@ -9,7 +9,6 @@ export function JobHeader({
   datasetName,
   activeRun,
   onOpenDataset,
-  onRefresh,
   onResume,
   onStopRun,
 }: {
@@ -17,7 +16,6 @@ export function JobHeader({
   datasetName: string | null;
   activeRun: RunState | null;
   onOpenDataset: () => void;
-  onRefresh: () => void;
   onResume: (jobPath: string) => void;
   onStopRun: (id: string) => void;
 }) {
@@ -38,7 +36,6 @@ export function JobHeader({
         <span className="muted">{formatTokens(detail.inputTokens)} in · {formatTokens(detail.outputTokens)} out{detail.costUsd != null ? ` · $${detail.costUsd.toFixed(4)}` : ''}</span>
       </div>
       <div className="job-actions">
-        <button onClick={onRefresh}>Refresh</button>
         {activeRun ? (
           <button className="danger" onClick={() => onStopRun(activeRun.id)}>Stop</button>
         ) : detail.status !== 'finished' ? (
