@@ -28,7 +28,7 @@ Electron app for running Harbor benchmarks and inspecting saved job results.
 - `src/renderer/App.tsx`, `src/renderer/view.ts` — layout and which page the main pane shows.
 - `src/renderer/ContextMenu.tsx`, `src/renderer/useContextMenu.ts` — right-click menus on sidebar rows and run tables.
 - `src/renderer/useHarborData.ts`, `src/renderer/useJobDetail.ts` — data loaded from the main process.
-- `src/renderer/useSidebarWidth.ts`, `src/renderer/features/sidebar/SidebarResizer.tsx` — resizable sidebar width, persisted in `ephemeral.json`.
+- `src/renderer/useSidebarWidth.ts`, `src/renderer/useInspectorWidth.ts`, `src/renderer/PanelResizer.tsx` — resizable sidebar and trial inspector widths, persisted in `ephemeral.json`.
 - `src/renderer/features/sidebar/` — sidebar tree of datasets and their runs, and its menus.
 - `src/renderer/features/job/` — job header, task table, and trial inspector.
 - `src/renderer/features/trial/` — trajectory, verifier, terminal, and log viewers.

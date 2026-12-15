@@ -1,11 +1,22 @@
-import { SIDEBAR_DEFAULT_WIDTH } from '../../../shared/sidebarWidth';
-
-export function SidebarResizer({ width, onResize }: { width: number; onResize: (width: number) => void }) {
+export function PanelResizer({
+  width,
+  onResize,
+  defaultWidth,
+  invert = false,
+}: {
+  width: number;
+  onResize: (width: number) => void;
+  defaultWidth: number;
+  invert?: boolean;
+}) {
   const onMouseDown = (event: React.MouseEvent) => {
     event.preventDefault();
     const startX = event.clientX;
     const startWidth = width;
-    const onMove = (move: MouseEvent) => onResize(startWidth + move.clientX - startX);
+    const onMove = (move: MouseEvent) => {
+      const delta = move.clientX - startX;
+      onResize(startWidth + (invert ? -delta : delta));
+    };
     const onUp = () => {
       window.removeEventListener('mousemove', onMove);
       window.removeEventListener('mouseup', onUp);
@@ -21,7 +32,7 @@ export function SidebarResizer({ width, onResize }: { width: number; onResize: (
       role="separator"
       aria-orientation="vertical"
       onMouseDown={onMouseDown}
-      onDoubleClick={() => onResize(SIDEBAR_DEFAULT_WIDTH)}
+      onDoubleClick={() => onResize(defaultWidth)}
     />
   );
 }

@@ -9,7 +9,8 @@ import { NewDatasetPage } from './features/dataset/NewDatasetPage';
 import { JobDetailView } from './features/job/JobDetailView';
 import { RunPanel } from './features/run/RunPanel';
 import { DatasetSidebar } from './features/sidebar/DatasetSidebar';
-import { SidebarResizer } from './features/sidebar/SidebarResizer';
+import { PanelResizer } from './PanelResizer';
+import { SIDEBAR_DEFAULT_WIDTH } from '../shared/sidebarWidth';
 import { useExpandedDatasets } from './useExpandedDatasets';
 import { useHarborData } from './useHarborData';
 import { useJobDetail } from './useJobDetail';
@@ -132,7 +133,7 @@ export function App() {
         onDeleteJobs={deleteJobs}
         onDeleteDataset={deleteDataset}
       />
-      <SidebarResizer width={sidebarWidth} onResize={setSidebarWidth} />
+      <PanelResizer width={sidebarWidth} onResize={setSidebarWidth} defaultWidth={SIDEBAR_DEFAULT_WIDTH} />
       <main className="main">{renderMain()}</main>
     </div>
   );
