@@ -1,6 +1,9 @@
 import type { DatasetGroup } from '../../../shared/datasetGroup';
 import { formatDateTime } from '../../../shared/formatDateTime';
+import type { JobSummary } from '../../../shared/jobSummary';
 import { runLabel } from '../../../shared/runLabel';
+import { ContextMenu } from '../../ContextMenu';
+import { useContextMenu } from '../../useContextMenu';
 import { RunStatusCard } from '../run/RunStatusCard';
 
 function shortVersion(version: string | null): string {
@@ -13,11 +16,14 @@ export function DatasetRuns({
   group,
   onOpenJob,
   onStop,
+  onDeleteJob,
 }: {
   group: DatasetGroup;
   onOpenJob: (path: string) => void;
   onStop: (id: string) => Promise<void>;
+  onDeleteJob: (job: JobSummary) => void;
 }) {
+  const { menu, openMenu, closeMenu } = useContextMenu();
   const { jobs, runs } = group;
   return (
     <>
@@ -29,7 +35,14 @@ export function DatasetRuns({
             </thead>
             <tbody>
               {jobs.map((job) => (
-                <tr key={job.path} onClick={() => onOpenJob(job.path)}>
+                <tr
+                  key={job.path}
+                  onClick={() => onOpenJob(job.path)}
+                  onContextMenu={(event) => {
+                    if (job.status === 'running') return;
+                    openMenu(event, [{ label: 'Delete run…', danger: true, onSelect: () => onDeleteJob(job) }]);
+                  }}
+                >
                   <td title={job.model ?? undefined}>{job.model ? runLabel(job) : '—'}</td>
                   <td>{job.agent ?? '—'}</td>
                   <td>{shortVersion(job.source.version)}</td>
@@ -52,6 +65,7 @@ export function DatasetRuns({
           {runs.slice(0, 5).map((run) => <RunStatusCard key={run.id} run={run} onStop={onStop} />)}
         </section>
       )}
+      {menu && <ContextMenu x={menu.x} y={menu.y} items={menu.items} onClose={closeMenu} />}
     </>
   );
 }

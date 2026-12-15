@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { datasetKey } from '../shared/datasetKey';
 import { groupByDataset } from '../shared/groupByDataset';
+import type { JobSummary } from '../shared/jobSummary';
+import { runLabel } from '../shared/runLabel';
 import type { RunRequest } from '../shared/runRequest';
 import { DatasetPage } from './features/dataset/DatasetPage';
 import { NewDatasetPage } from './features/dataset/NewDatasetPage';
@@ -15,7 +17,7 @@ import { useSidebarWidth } from './useSidebarWidth';
 import type { DatasetTab, View } from './view';
 
 export function App() {
-  const { settings, datasets, jobs, runs, loaded, refreshKey, refresh, toggleTheme } = useHarborData();
+  const { settings, datasets, jobs, runs, paths, loaded, refreshKey, refresh, toggleTheme } = useHarborData();
   const groups = useMemo(() => groupByDataset(datasets, jobs, runs), [datasets, jobs, runs]);
   const { isExpanded, setExpanded } = useExpandedDatasets(groups);
   const [sidebarWidth, setSidebarWidth] = useSidebarWidth();
@@ -47,6 +49,22 @@ export function App() {
     await refresh();
   };
   const stopRun = (id: string) => window.harbor.stopRun(id);
+
+  const deleteJobs = (jobPaths: string[], label: string) => {
+    void (async () => {
+      await window.harbor.deleteJobs(jobPaths, label);
+      await refresh();
+      if (view?.kind === 'job' && jobPaths.includes(view.path)) setView(null);
+    })().catch(() => {});
+  };
+  const deleteJob = (job: JobSummary) => deleteJobs([job.path], runLabel(job));
+  const deleteDataset = (dir: string, label: string) => {
+    void (async () => {
+      await window.harbor.deleteDataset(dir, label);
+      await refresh();
+      if (group?.dataset?.path === dir) setView(null);
+    })().catch(() => {});
+  };
 
   const renderMain = () => {
     if (view?.kind === 'new-dataset') {
@@ -90,6 +108,7 @@ export function App() {
           onOpenJob={openJob}
           onChanged={refresh}
           onStop={stopRun}
+          onDeleteJob={deleteJob}
         />
       );
     }
@@ -104,6 +123,7 @@ export function App() {
         loaded={loaded}
         settings={settings}
         view={view}
+        datasetsRoot={paths?.datasetsRoot ?? null}
         isExpanded={isExpanded}
         onSetExpanded={setExpanded}
         onOpenDataset={showDataset}
@@ -112,6 +132,8 @@ export function App() {
         onNewDataset={() => setView({ kind: 'new-dataset' })}
         onOpenSettings={() => void window.harbor.openSettings()}
         onToggleTheme={toggleTheme}
+        onDeleteJobs={deleteJobs}
+        onDeleteDataset={deleteDataset}
       />
       <SidebarResizer width={sidebarWidth} onResize={setSidebarWidth} />
       <main className="main">{renderMain()}</main>

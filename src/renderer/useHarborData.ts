@@ -3,6 +3,7 @@ import type { DatasetSummary } from '../shared/dataset';
 import type { JobSummary } from '../shared/jobSummary';
 import type { RunState } from '../shared/runState';
 import type { AppSettings } from '../shared/settings';
+import type { AppPaths } from '../shared/appPaths';
 
 /** Settings, datasets, saved jobs, and live runs, kept in sync with the main process. */
 export function useHarborData() {
@@ -10,20 +11,23 @@ export function useHarborData() {
   const [datasets, setDatasets] = useState<DatasetSummary[]>([]);
   const [jobs, setJobs] = useState<JobSummary[]>([]);
   const [runs, setRuns] = useState<RunState[]>([]);
+  const [paths, setPaths] = useState<AppPaths | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
 
   const refresh = useCallback(async () => {
-    const [nextSettings, nextDatasets, nextJobs, nextRuns] = await Promise.all([
+    const [nextSettings, nextDatasets, nextJobs, nextRuns, nextPaths] = await Promise.all([
       window.harbor.getSettings(),
       window.harbor.listDatasets(),
       window.harbor.listJobs(),
       window.harbor.listRuns(),
+      window.harbor.getPaths(),
     ]);
     setSettings(nextSettings);
     setDatasets(nextDatasets);
     setJobs(nextJobs);
     setRuns(nextRuns);
+    setPaths(nextPaths);
     setLoaded(true);
     setRefreshKey((key) => key + 1);
     return { datasets: nextDatasets };
@@ -66,5 +70,5 @@ export function useHarborData() {
     setSettings(await window.harbor.updateSettings({ theme: settings.theme === 'dark' ? 'light' : 'dark' }));
   }, [settings.theme]);
 
-  return { settings, datasets, jobs, runs, loaded, refreshKey, refresh, toggleTheme };
+  return { settings, datasets, jobs, runs, paths, loaded, refreshKey, refresh, toggleTheme };
 }

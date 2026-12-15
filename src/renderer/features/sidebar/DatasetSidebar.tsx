@@ -9,6 +9,7 @@ export function DatasetSidebar({
   loaded,
   settings,
   view,
+  datasetsRoot,
   isExpanded,
   onSetExpanded,
   onOpenDataset,
@@ -17,11 +18,14 @@ export function DatasetSidebar({
   onNewDataset,
   onOpenSettings,
   onToggleTheme,
+  onDeleteJobs,
+  onDeleteDataset,
 }: {
   groups: DatasetGroup[];
   loaded: boolean;
   settings: AppSettings;
   view: View | null;
+  datasetsRoot: string | null;
   isExpanded: (key: string) => boolean;
   onSetExpanded: (key: string, expanded: boolean) => void;
   onOpenDataset: (key: string) => void;
@@ -30,6 +34,8 @@ export function DatasetSidebar({
   onNewDataset: () => void;
   onOpenSettings: () => void;
   onToggleTheme: () => void;
+  onDeleteJobs: (jobPaths: string[], label: string) => void;
+  onDeleteDataset: (dir: string, label: string) => void;
 }) {
   return (
     <aside className="sidebar">
@@ -64,10 +70,13 @@ export function DatasetSidebar({
             expanded={isExpanded(group.key)}
             selected={view?.kind === 'dataset' && view.key === group.key}
             selectedJobPath={view?.kind === 'job' ? view.path : null}
+            datasetsRoot={datasetsRoot}
             onSetExpanded={(expanded) => onSetExpanded(group.key, expanded)}
             onOpen={() => onOpenDataset(group.key)}
             onOpenJob={onOpenJob}
             onNewRun={() => onNewRun(group.key)}
+            onDeleteJobs={onDeleteJobs}
+            onDeleteDataset={onDeleteDataset}
           />
         ))}
       </ul>
