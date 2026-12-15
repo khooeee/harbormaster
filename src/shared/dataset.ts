@@ -39,9 +39,3 @@ export interface InitRequest {
   noPytest: boolean;
   noSolution: boolean;
 }
-
-export interface PublishRequest {
-  paths: string[];
-  tags: string[];
-  visibility: 'private' | 'public';
-}

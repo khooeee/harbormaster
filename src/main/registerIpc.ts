@@ -6,13 +6,12 @@ import path from 'node:path';
 import type { AppSettings } from '../shared/settings';
 import type { EphemeralState } from '../shared/ephemeral';
 import type { RunRequest } from '../shared/runRequest';
-import type { InitRequest, PublishRequest } from '../shared/dataset';
+import type { InitRequest } from '../shared/dataset';
 import { isInside } from '../shared/isInside';
 import {
   harborAddArgs,
   harborCheckArgs,
   harborInitArgs,
-  harborPublishArgs,
   harborRemoveArgs,
   harborSyncArgs,
 } from '../shared/datasetArgs';
@@ -167,8 +166,6 @@ export function registerIpc({
     runHarborCli(harborSyncArgs(datasetDir, upgrade), repoRoot()));
   ipcMain.handle('datasets:check', async (_event, taskPath: string) =>
     runner.execCli(harborCheckArgs(taskPath), taskPath));
-  ipcMain.handle('datasets:publish', async (_event, request: PublishRequest) =>
-    runner.execCli(harborPublishArgs(request), request.paths[0] ?? repoRoot()));
 
   ipcMain.handle('settings:get', () => settings.get());
   ipcMain.handle('paths:get', () => ({ repoRoot: repoRoot(), samplesRoot: samplesRoot(), datasetsRoot: datasetsRoot() }));

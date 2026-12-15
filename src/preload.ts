@@ -28,7 +28,6 @@ const api: HarborApi = {
   removeDatasetTask: (datasetDir, taskRef) => ipcRenderer.invoke('datasets:removeTask', datasetDir, taskRef),
   syncDataset: (datasetDir, upgrade) => ipcRenderer.invoke('datasets:sync', datasetDir, upgrade),
   checkTask: (taskPath) => ipcRenderer.invoke('datasets:check', taskPath),
-  publish: (request) => ipcRenderer.invoke('datasets:publish', request),
   pickFolders: (startPath) => ipcRenderer.invoke('dialog:pickFolders', startPath),
   getSettings: () => ipcRenderer.invoke('settings:get'),
   getPaths: () => ipcRenderer.invoke('paths:get'),

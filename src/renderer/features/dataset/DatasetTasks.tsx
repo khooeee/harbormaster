@@ -5,7 +5,6 @@ import type { RunState } from '../../../shared/runState';
 import { RunStatusCard } from '../run/RunStatusCard';
 import { CliResultView } from './CliResultView';
 import { InitForm } from './InitForm';
-import { PublishForm } from './PublishForm';
 
 export function DatasetTasks({
   dataset,
@@ -19,7 +18,7 @@ export function DatasetTasks({
   onStop: (id: string) => Promise<void>;
 }) {
   const [detail, setDetail] = useState<DatasetDetail | null>(null);
-  const [openForm, setOpenForm] = useState<'task' | 'publish' | null>(null);
+  const [taskFormOpen, setTaskFormOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [result, setResult] = useState<CliResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -51,7 +50,7 @@ export function DatasetTasks({
       if (!next) return;
       setResult(next);
       if (!next.ok) return;
-      setOpenForm(null);
+      setTaskFormOpen(false);
       await Promise.all([load(), onChanged()]);
     });
 
@@ -61,12 +60,12 @@ export function DatasetTasks({
       return picked?.length ? window.harbor.addDatasetTasks(dataset.path, picked) : null;
     });
 
-  const toggleForm = (form: 'task' | 'publish') => setOpenForm((current) => (current === form ? null : form));
+  const toggleTaskForm = () => setTaskFormOpen((current) => !current);
 
   return (
     <>
       <div className="form-actions">
-        {dataset.kind === 'dataset' && <button disabled={busy != null} onClick={() => toggleForm('task')}>New task…</button>}
+        {dataset.kind === 'dataset' && <button disabled={busy != null} onClick={toggleTaskForm}>New task…</button>}
         {hasManifest && (
           <>
             <button disabled={busy != null} onClick={() => void addTasks()}>Add tasks…</button>
@@ -74,27 +73,16 @@ export function DatasetTasks({
             <label className="checkbox"><input type="checkbox" checked={upgrade} onChange={(event) => setUpgrade(event.target.checked)} /> upgrade</label>
           </>
         )}
-        <button disabled={busy != null} onClick={() => toggleForm('publish')}>Publish…</button>
       </div>
 
-      {openForm === 'task' && (
+      {taskFormOpen && (
         <InitForm
           kind="task"
           parentDir={newTaskDir}
           onSubmit={(request) => change('init', () => window.harbor.init(request))}
-          onCancel={() => setOpenForm(null)}
+          onCancel={() => setTaskFormOpen(false)}
         />
       )}
-      {openForm === 'publish' && (
-        <PublishForm
-          busy={busy === 'publish'}
-          onPublish={(options) => void guard('publish', async () => {
-            await window.harbor.publish({ paths: [dataset.path], ...options });
-            setOpenForm(null);
-          })}
-        />
-      )}
-
       {error && <p className="error">{error}</p>}
       {result && <CliResultView result={result} onDismiss={() => setResult(null)} />}
 

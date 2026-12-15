@@ -1,4 +1,4 @@
-import type { InitRequest, PublishRequest } from './dataset';
+import type { InitRequest } from './dataset';
 
 export function harborInitArgs(request: InitRequest): string[] {
   const args = ['init', request.name, request.kind === 'dataset' ? '--dataset' : '--task'];
@@ -30,14 +30,4 @@ export function harborSyncArgs(datasetDir: string, upgrade: boolean): string[] {
 
 export function harborCheckArgs(taskPath: string): string[] {
   return ['check', taskPath];
-}
-
-export function harborPublishArgs(request: PublishRequest): string[] {
-  const args = ['publish', ...request.paths];
-  for (const tag of request.tags) {
-    const trimmed = tag.trim();
-    if (trimmed) args.push('--tag', trimmed);
-  }
-  args.push(request.visibility === 'public' ? '--public' : '--private');
-  return args;
 }
