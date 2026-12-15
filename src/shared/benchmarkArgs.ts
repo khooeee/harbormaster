@@ -29,7 +29,7 @@ export function harborSyncArgs(datasetDir: string, upgrade: boolean): string[] {
 }
 
 export function harborCheckArgs(taskPath: string): string[] {
-  return ['task', 'check', taskPath];
+  return ['check', taskPath];
 }
 
 export function harborPublishArgs(request: PublishBenchmarkRequest): string[] {

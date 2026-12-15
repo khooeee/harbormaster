@@ -46,7 +46,7 @@ test('builds add/remove/sync args', () => {
 });
 
 test('builds check and publish args', () => {
-  assert.deepEqual(harborCheckArgs('/task'), ['task', 'check', '/task']);
+  assert.deepEqual(harborCheckArgs('/task'), ['check', '/task']);
   const publish = harborPublishArgs({ paths: ['/ds'], tags: ['v1', ' '], visibility: 'public' });
   assert.deepEqual(publish, ['publish', '/ds', '--tag', 'v1', '--public']);
   const priv = harborPublishArgs({ paths: ['/ds'], tags: [], visibility: 'private' });
