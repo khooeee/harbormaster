@@ -7,6 +7,7 @@ import type { AppSettings } from '../shared/settings';
 import type { EphemeralState } from '../shared/ephemeral';
 import type { RunRequest } from '../shared/runRequest';
 import type { InitRequest, PublishRequest } from '../shared/dataset';
+import { isInside } from '../shared/isInside';
 import {
   harborAddArgs,
   harborCheckArgs,
@@ -17,6 +18,8 @@ import {
 } from '../shared/datasetArgs';
 import { expandAddPaths, listDatasets, readDatasetDetail } from './datasets/discoverDatasets';
 import { runHarborCli } from './datasets/cli';
+import { deleteDatasetDir } from './datasets/deleteDataset';
+import { deleteJobDirs, planJobDeletes } from './harbor/deleteJobs';
 import { listJobs } from './harbor/discoverJobs';
 import { readJobDetail } from './harbor/readJobDetail';
 import { readTrialDetail } from './harbor/readTrialDetail';
@@ -46,6 +49,82 @@ export function registerIpc({
   ipcMain.handle('runs:start', async (_event, request: RunRequest) => runner.startRun(request));
   ipcMain.handle('runs:resume', async (_event, jobPath: string) => runner.resumeJob(jobPath));
   ipcMain.handle('runs:stop', async (_event, id: string) => runner.stop(id));
+
+  const reportDeleteError = async (error: unknown) => {
+    await dialog.showMessageBox({
+      type: 'error',
+      message: 'Delete failed',
+      detail: error instanceof Error ? error.message : String(error),
+    });
+  };
+
+  ipcMain.handle('jobs:delete', async (_event, jobPaths: string[], label: string) => {
+    try {
+      const isRunning = (jobPath: string) =>
+        runner.list().some((run) => run.status === 'running' && run.jobPath === jobPath);
+      const plan = await planJobDeletes(jobPaths, isRunning);
+      if (plan.deletable.length === 0) {
+        await dialog.showMessageBox({
+          type: 'info',
+          message: 'Nothing to delete',
+          detail: plan.skipped.join('\n') || 'No saved runs found.',
+        });
+        return;
+      }
+      const count = plan.deletable.length;
+      const confirmed = await dialog.showMessageBox({
+        type: 'warning',
+        buttons: ['Delete', 'Cancel'],
+        defaultId: 1,
+        cancelId: 1,
+        message: count === 1 ? `Delete run of ${label}?` : `Delete ${count} runs of ${label}?`,
+        detail: [
+          `This permanently deletes ${count === 1 ? 'the job folder' : `${count} job folders`}.`,
+          plan.skipped.length > 0 ? `${plan.skipped.length} still running and will be kept.` : '',
+        ].filter(Boolean).join('\n'),
+      });
+      if (confirmed.response !== 0) return;
+      const problems = await deleteJobDirs(plan.deletable);
+      if (problems.length > 0) {
+        await dialog.showMessageBox({ type: 'error', message: 'Some runs could not be deleted', detail: problems.join('\n') });
+      }
+      runner.notifyJobsChanged();
+    } catch (error) {
+      await reportDeleteError(error);
+    }
+  });
+
+  ipcMain.handle('datasets:delete', async (_event, dir: string, label: string) => {
+    try {
+      const runningDirs = runner
+        .list()
+        .filter((run) => run.status === 'running')
+        .map((run) => run.jobsDir)
+        .filter((jobsDir): jobsDir is string => Boolean(jobsDir));
+      if (runningDirs.some((jobsDir) => isInside(jobsDir, dir))) {
+        throw new Error('A run of this dataset is still in progress. Stop it first.');
+      }
+      const jobs = await listJobs((await settings.get()).jobDirs);
+      const inside = jobs.filter((job) => isInside(job.path, dir));
+      const runningOnDisk = inside.filter((job) => job.status === 'running');
+      if (runningOnDisk.length > 0) {
+        throw new Error(`${runningOnDisk.length} run${runningOnDisk.length === 1 ? ' is' : 's are'} still in progress. Stop ${runningOnDisk.length === 1 ? 'it' : 'them'} first.`);
+      }
+      const confirmed = await dialog.showMessageBox({
+        type: 'warning',
+        buttons: ['Delete', 'Cancel'],
+        defaultId: 1,
+        cancelId: 1,
+        message: `Delete dataset ${label}?`,
+        detail: `This permanently deletes ${dir} and its ${inside.length} saved run${inside.length === 1 ? '' : 's'}.`,
+      });
+      if (confirmed.response !== 0) return;
+      await deleteDatasetDir(dir);
+      runner.notifyJobsChanged();
+    } catch (error) {
+      await reportDeleteError(error);
+    }
+  });
 
   ipcMain.handle('dialog:pickFolder', async (_event, startPath?: string) => {
     const options = {

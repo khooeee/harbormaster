@@ -1,6 +1,7 @@
 import type { DatasetGroup } from '../../../shared/datasetGroup';
 import { datasetOrigin } from '../../../shared/datasetOrigin';
 import { shortDatasetVersion } from '../../../shared/datasetTooltip';
+import type { JobSummary } from '../../../shared/jobSummary';
 import type { RunState } from '../../../shared/runState';
 import type { DatasetTab } from '../../view';
 import { DatasetRuns } from './DatasetRuns';
@@ -16,6 +17,7 @@ export function DatasetPage({
   onOpenJob,
   onChanged,
   onStop,
+  onDeleteJob,
 }: {
   group: DatasetGroup;
   runs: RunState[];
@@ -25,6 +27,7 @@ export function DatasetPage({
   onOpenJob: (path: string) => void;
   onChanged: () => Promise<unknown>;
   onStop: (id: string) => Promise<void>;
+  onDeleteJob: (job: JobSummary) => void;
 }) {
   const { dataset } = group;
   const { origin, source } = datasetOrigin(group);
@@ -53,7 +56,7 @@ export function DatasetPage({
         <button className={tab === 'tasks' ? 'active' : ''} aria-pressed={tab === 'tasks'} onClick={() => onSelectTab('tasks')}>Tasks{dataset ? ` (${dataset.taskCount})` : ''}</button>
       </nav>
       {tab === 'runs' ? (
-        <DatasetRuns group={group} onOpenJob={onOpenJob} onStop={onStop} />
+        <DatasetRuns group={group} onOpenJob={onOpenJob} onStop={onStop} onDeleteJob={onDeleteJob} />
       ) : dataset ? (
         <DatasetTasks dataset={dataset} runs={runs} onChanged={onChanged} onStop={onStop} />
       ) : (

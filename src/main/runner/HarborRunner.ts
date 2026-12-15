@@ -61,6 +61,10 @@ export class HarborRunner {
     run.child.kill('SIGINT');
   }
 
+  notifyJobsChanged(): void {
+    this.emitJobsChanged();
+  }
+
   private launch(kind: RunState['kind'], command: string, args: string[], cwd: string, env: NodeJS.ProcessEnv, jobPath: string | null, jobsDir: string | null, source: DatasetSource | null = null): RunState {
     const id = randomUUID();
     const state: RunState = {

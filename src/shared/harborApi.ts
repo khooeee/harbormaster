@@ -18,6 +18,8 @@ export interface HarborApi {
   startRun(request: RunRequest): Promise<RunState>;
   resumeJob(jobPath: string): Promise<RunState>;
   stopRun(id: string): Promise<void>;
+  deleteJobs(jobPaths: string[], label: string): Promise<void>;
+  deleteDataset(dir: string, label: string): Promise<void>;
   pickFolder(startPath?: string): Promise<string | null>;
   getSettings(): Promise<AppSettings>;
   getPaths(): Promise<AppPaths>;
