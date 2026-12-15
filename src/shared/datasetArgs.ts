@@ -1,6 +1,6 @@
-import type { InitBenchmarkRequest, PublishBenchmarkRequest } from './benchmark';
+import type { InitRequest, PublishRequest } from './dataset';
 
-export function harborInitArgs(request: InitBenchmarkRequest): string[] {
+export function harborInitArgs(request: InitRequest): string[] {
   const args = ['init', request.name, request.kind === 'dataset' ? '--dataset' : '--task'];
   if (request.description.trim()) args.push('--description', request.description.trim());
   if (request.kind === 'dataset') {
@@ -32,7 +32,7 @@ export function harborCheckArgs(taskPath: string): string[] {
   return ['check', taskPath];
 }
 
-export function harborPublishArgs(request: PublishBenchmarkRequest): string[] {
+export function harborPublishArgs(request: PublishRequest): string[] {
   const args = ['publish', ...request.paths];
   for (const tag of request.tags) {
     const trimmed = tag.trim();

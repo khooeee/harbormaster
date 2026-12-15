@@ -168,13 +168,13 @@ label.checkbox input { width: auto; }
 .invocation pre { margin: 8px 0 0; }
 .invocation-hint { margin: 6px 0 0; font-size: 12px; }
 
-.benchmark-layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 14px; align-items: start; }
-.benchmark-list { display: grid; gap: 8px; align-content: start; }
-.benchmark-list .job-item { text-align: left; }
-.benchmark-detail { min-width: 0; }
-.benchmark-detail-body { display: grid; gap: 14px; }
-.benchmark-path { font-size: 12px; word-break: break-all; }
-.benchmark-tasks tbody tr { cursor: default; }
+.dataset-layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 14px; align-items: start; }
+.dataset-list { display: grid; gap: 8px; align-content: start; }
+.dataset-list .job-item { text-align: left; }
+.dataset-detail { min-width: 0; }
+.dataset-detail-body { display: grid; gap: 14px; }
+.dataset-path { font-size: 12px; word-break: break-all; }
+.dataset-tasks tbody tr { cursor: default; }
 .row-actions { display: flex; gap: 6px; justify-content: flex-end; }
 .row-actions button { padding: 3px 8px; font-size: 12px; }
 .cli-result { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: grid; gap: 8px; }

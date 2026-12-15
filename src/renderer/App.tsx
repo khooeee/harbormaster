@@ -4,7 +4,7 @@ import type { JobSummary } from '../shared/jobSummary';
 import type { AppSettings } from '../shared/settings';
 import type { RunRequest } from '../shared/runRequest';
 import type { RunState } from '../shared/runState';
-import { BenchmarkPanel } from './features/benchmark/BenchmarkPanel';
+import { DatasetPanel } from './features/dataset/DatasetPanel';
 import { JobDetailView } from './features/job/JobDetailView';
 import { JobSidebar } from './features/jobs/JobSidebar';
 import { SidebarResizer } from './features/jobs/SidebarResizer';
@@ -17,7 +17,7 @@ export function App() {
   const [settings, setSettings] = useState<AppSettings>({ jobDirs: [], theme: 'dark' });
   const [selectedJobPath, setSelectedJobPath] = useState<string | null>(null);
   const [showRun, setShowRun] = useState(false);
-  const [showBenchmark, setShowBenchmark] = useState(false);
+  const [showDataset, setShowDataset] = useState(false);
   const [detail, setDetail] = useState<JobDetail | null>(null);
   const [detailError, setDetailError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -68,7 +68,7 @@ export function App() {
     }
   }, [runs, refresh]);
 
-  const panelOpen = showRun || showBenchmark;
+  const panelOpen = showRun || showDataset;
 
   useEffect(() => {
     if (panelOpen && selectedJobPath == null && jobs[0]) setSelectedJobPath(jobs[0].path);
@@ -100,11 +100,11 @@ export function App() {
   const selectJob = useCallback((path: string) => {
     setSelectedJobPath(path);
     setShowRun(false);
-    setShowBenchmark(false);
+    setShowDataset(false);
   }, []);
 
   const openRun = useCallback(() => {
-    setShowBenchmark(false);
+    setShowDataset(false);
     setShowRun(true);
   }, []);
   const closeRun = useCallback(() => {
@@ -112,12 +112,12 @@ export function App() {
     if (selectedJobPath == null && jobs[0]) setSelectedJobPath(jobs[0].path);
   }, [jobs, selectedJobPath]);
 
-  const openBenchmark = useCallback(() => {
+  const openDataset = useCallback(() => {
     setShowRun(false);
-    setShowBenchmark(true);
+    setShowDataset(true);
   }, []);
-  const closeBenchmark = useCallback(() => {
-    setShowBenchmark(false);
+  const closeDataset = useCallback(() => {
+    setShowDataset(false);
     if (selectedJobPath == null && jobs[0]) setSelectedJobPath(jobs[0].path);
   }, [jobs, selectedJobPath]);
 
@@ -125,7 +125,7 @@ export function App() {
     await window.harbor.startRun(request);
     await refresh();
     setShowRun(false);
-    setShowBenchmark(false);
+    setShowDataset(false);
   }, [refresh]);
 
   const resumeJob = useCallback(async (jobPath: string) => {
@@ -155,7 +155,7 @@ export function App() {
         panelOpen={panelOpen}
         onSelectJob={selectJob}
         onNewRun={openRun}
-        onNewBenchmark={openBenchmark}
+        onNewDataset={openDataset}
         onOpenSettings={openSettings}
         onToggleTheme={toggleTheme}
       />
@@ -163,8 +163,8 @@ export function App() {
       <main className="main">
         {showRun ? (
           <RunPanel runs={runs} settings={settings} onStart={startRun} onStop={stopRun} onClose={closeRun} />
-        ) : showBenchmark ? (
-          <BenchmarkPanel runs={runs} onClose={closeBenchmark} onStop={stopRun} />
+        ) : showDataset ? (
+          <DatasetPanel runs={runs} onClose={closeDataset} onStop={stopRun} />
         ) : detailError ? (
           <div className="empty"><p>{detailError}</p></div>
         ) : detail ? (

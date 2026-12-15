@@ -7,14 +7,14 @@ import {
   harborPublishArgs,
   harborRemoveArgs,
   harborSyncArgs,
-} from './benchmarkArgs.ts';
-import type { InitBenchmarkRequest } from './benchmark.ts';
+} from './datasetArgs.ts';
+import type { InitRequest } from './dataset.ts';
 
-const base: InitBenchmarkRequest = {
+const base: InitRequest = {
   kind: 'dataset',
   name: 'acme/widgets',
   description: 'Widget tasks',
-  location: '/tmp/benchmarks/widgets',
+  location: '/tmp/datasets/widgets',
   withMetric: true,
   steps: null,
   noPytest: false,
@@ -26,7 +26,7 @@ test('builds dataset init args', () => {
   assert.deepEqual(args.slice(0, 3), ['init', 'acme/widgets', '--dataset']);
   assert.ok(args.includes('--with-metric'));
   assert.ok(args.includes('--description') && args.includes('Widget tasks'));
-  assert.ok(args.includes('--output-dir') && args.includes('/tmp/benchmarks/widgets'));
+  assert.ok(args.includes('--output-dir') && args.includes('/tmp/datasets/widgets'));
   assert.ok(!args.includes('--steps'));
 });
 

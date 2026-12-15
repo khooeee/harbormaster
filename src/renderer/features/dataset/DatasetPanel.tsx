@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { AppPaths } from '../../../shared/appPaths';
-import type { BenchmarkDetail, BenchmarkSummary, CliResult, InitBenchmarkRequest } from '../../../shared/benchmark';
+import type { CliResult, DatasetDetail, DatasetKind, DatasetSummary, InitRequest } from '../../../shared/dataset';
 import type { RunState } from '../../../shared/runState';
 import { RunStatusCard } from '../run/RunStatusCard';
-import { BenchmarkDetail as BenchmarkDetailView } from './BenchmarkDetail';
+import { DatasetDetail as DatasetDetailView } from './DatasetDetail';
 import { CliResultView } from './CliResultView';
-import { NewBenchmarkForm } from './NewBenchmarkForm';
+import { InitForm } from './InitForm';
+import { KindBadge } from './KindBadge';
 
-export function BenchmarkPanel({
+export function DatasetPanel({
   runs,
   onClose,
   onStop,
@@ -17,22 +18,22 @@ export function BenchmarkPanel({
   onStop: (id: string) => Promise<void>;
 }) {
   const [paths, setPaths] = useState<AppPaths | null>(null);
-  const [benchmarks, setBenchmarks] = useState<BenchmarkSummary[]>([]);
+  const [datasets, setDatasets] = useState<DatasetSummary[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
-  const [detail, setDetail] = useState<BenchmarkDetail | null>(null);
-  const [showForm, setShowForm] = useState(false);
+  const [detail, setDetail] = useState<DatasetDetail | null>(null);
+  const [formKind, setFormKind] = useState<DatasetKind | null>(null);
   const [lastResult, setLastResult] = useState<CliResult | null>(null);
 
   const loadDetail = useCallback(async (path: string | null) => {
-    setDetail(path ? await window.harbor.getBenchmark(path) : null);
+    setDetail(path ? await window.harbor.getDataset(path) : null);
   }, []);
 
   const refresh = useCallback(async (preferred?: string | null) => {
-    const next = await window.harbor.listBenchmarks();
-    setBenchmarks(next);
+    const next = await window.harbor.listDatasets();
+    setDatasets(next);
     const target = preferred !== undefined
       ? preferred
-      : selected && next.some((benchmark) => benchmark.path === selected)
+      : selected && next.some((dataset) => dataset.path === selected)
         ? selected
         : next[0]?.path ?? null;
     setSelected(target);
@@ -51,11 +52,11 @@ export function BenchmarkPanel({
     void loadDetail(path);
   }, [loadDetail]);
 
-  const submitInit = useCallback(async (request: InitBenchmarkRequest): Promise<CliResult> => {
-    const result = await window.harbor.initBenchmark(request);
+  const submitInit = useCallback(async (request: InitRequest): Promise<CliResult> => {
+    const result = await window.harbor.init(request);
     setLastResult(result);
     if (result.ok) {
-      setShowForm(false);
+      setFormKind(null);
       const created = request.kind === 'dataset' ? request.location : `${request.location}/${request.name.split('/').pop()}`;
       await refresh(created);
     }
@@ -65,43 +66,46 @@ export function BenchmarkPanel({
   const cliRuns = runs.filter((run) => run.kind === 'cli').slice(0, 5);
 
   return (
-    <div className="run-panel benchmark-panel">
+    <div className="run-panel dataset-panel">
       <header className="run-header">
-        <h2>Benchmarks</h2>
+        <h2>Datasets</h2>
         <div className="form-actions">
-          <button onClick={() => setShowForm((value) => !value)}>{showForm ? 'Cancel' : 'New benchmark'}</button>
+          <button onClick={() => setFormKind('dataset')}>New dataset</button>
+          <button onClick={() => setFormKind('task')}>New task</button>
           <button onClick={onClose}>Close</button>
         </div>
       </header>
 
-      {showForm && paths && (
-        <NewBenchmarkForm
-          benchmarksRoot={paths.benchmarksRoot}
+      {formKind && paths && (
+        <InitForm
+          key={formKind}
+          kind={formKind}
+          datasetsRoot={paths.datasetsRoot}
           onSubmit={submitInit}
-          onCancel={() => setShowForm(false)}
+          onCancel={() => setFormKind(null)}
         />
       )}
 
-      <div className="benchmark-layout">
-        <div className="benchmark-list">
-          {benchmarks.length === 0 && <p className="muted">No benchmarks found under intro/ or benchmarks/.</p>}
-          {benchmarks.map((benchmark) => (
+      <div className="dataset-layout">
+        <div className="dataset-list">
+          {datasets.length === 0 && <p className="muted">No datasets or tasks found under intro/ or datasets/.</p>}
+          {datasets.map((dataset) => (
             <button
-              key={benchmark.path}
-              className={`job-item ${benchmark.path === selected ? 'selected' : ''}`}
-              onClick={() => select(benchmark.path)}
+              key={dataset.path}
+              className={`job-item ${dataset.path === selected ? 'selected' : ''}`}
+              onClick={() => select(dataset.path)}
             >
               <span className="job-item-top">
-                <strong>{benchmark.name}</strong>
-                <span className="badge">{benchmark.kind}</span>
+                <strong>{dataset.name}</strong>
+                <KindBadge dataset={dataset} />
               </span>
-              <span className="job-item-meta">{benchmark.taskCount} task{benchmark.taskCount === 1 ? '' : 's'} · {benchmark.path}</span>
+              <span className="job-item-meta">{dataset.taskCount} task{dataset.taskCount === 1 ? '' : 's'} · {dataset.path}</span>
             </button>
           ))}
         </div>
-        <div className="benchmark-detail">
+        <div className="dataset-detail">
           {detail ? (
-            <BenchmarkDetailView
+            <DatasetDetailView
               detail={detail}
               runs={runs}
               onResult={setLastResult}
@@ -109,7 +113,7 @@ export function BenchmarkPanel({
               onStop={onStop}
             />
           ) : (
-            <p className="muted">Select a benchmark.</p>
+            <p className="muted">Select a dataset.</p>
           )}
         </div>
       </div>

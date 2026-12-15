@@ -47,12 +47,12 @@ export function RunPanel({
     let source = dataset;
     if (mode === 'path') {
       const parts = taskPath.split('/');
-      const rootIndex = parts.findIndex((part) => part === 'intro' || part === 'benchmarks');
+      const rootIndex = parts.findIndex((part) => part === 'intro' || part === 'datasets');
       source = rootIndex >= 0 && parts[rootIndex + 1]
         ? parts[rootIndex + 1]
         : parts.filter(Boolean).pop() ?? 'custom';
     }
-    return `${paths.benchmarksRoot}/${datasetSlug(source)}/jobs`;
+    return `${paths.datasetsRoot}/${datasetSlug(source)}/jobs`;
   }, [paths, mode, dataset, taskPath]);
 
   useEffect(() => {
@@ -70,7 +70,7 @@ export function RunPanel({
   };
 
   const pickJobsDir = async () => {
-    const picked = await window.harbor.pickFolder(jobsDir || paths?.benchmarksRoot);
+    const picked = await window.harbor.pickFolder(jobsDir || paths?.datasetsRoot);
     if (picked) {
       setJobsDir(picked);
       setJobsDirTouched(true);

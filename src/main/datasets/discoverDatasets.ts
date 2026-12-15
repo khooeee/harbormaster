@@ -1,8 +1,8 @@
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
-import type { BenchmarkDetail, BenchmarkSummary, BenchmarkTaskEntry } from '../../shared/benchmark';
+import type { DatasetDetail, DatasetSummary, DatasetTaskEntry } from '../../shared/dataset';
 import { parseDatasetManifest } from '../../shared/datasetManifest';
-import { benchmarksRoot, introRoot } from '../paths';
+import { datasetsRoot, introRoot } from '../paths';
 
 const DATASET_MANIFEST = 'dataset.toml';
 const TASK_CONFIG = 'task.toml';
@@ -43,14 +43,14 @@ async function taskDirsIn(dir: string): Promise<string[]> {
   return withTasks.filter((candidate): candidate is string => Boolean(candidate));
 }
 
-async function localTaskEntries(dir: string): Promise<BenchmarkTaskEntry[]> {
+async function localTaskEntries(dir: string): Promise<DatasetTaskEntry[]> {
   const dirs = await taskDirsIn(dir);
   const nested = await taskDirsIn(path.join(dir, 'tasks'));
   const all = [...dirs, ...nested];
   return Promise.all(all.map(async (taskDir) => ({ name: await readTaskName(taskDir), digest: null, path: taskDir })));
 }
 
-async function summarizeBenchmark(dir: string): Promise<BenchmarkSummary | null> {
+async function summarizeDataset(dir: string): Promise<DatasetSummary | null> {
   const fallbackName = await dirName(dir);
   const manifestPath = path.join(dir, DATASET_MANIFEST);
   if (await exists(manifestPath)) {
@@ -62,20 +62,21 @@ async function summarizeBenchmark(dir: string): Promise<BenchmarkSummary | null>
         kind: 'dataset',
         description: manifest.description,
         taskCount: manifest.tasks.length,
+        manifestPath,
       };
     } catch {
-      return { path: dir, name: fallbackName, kind: 'dataset', description: '', taskCount: 0 };
+      return { path: dir, name: fallbackName, kind: 'dataset', description: '', taskCount: 0, manifestPath };
     }
   }
   if (await exists(path.join(dir, TASK_CONFIG))) {
-    return { path: dir, name: await readTaskName(dir), kind: 'task', description: '', taskCount: 1 };
+    return { path: dir, name: await readTaskName(dir), kind: 'task', description: '', taskCount: 1, manifestPath: null };
   }
   const local = await localTaskEntries(dir);
   if (local.length === 0) return null;
-  return { path: dir, name: fallbackName, kind: 'group', description: '', taskCount: local.length };
+  return { path: dir, name: fallbackName, kind: 'dataset', description: '', taskCount: local.length, manifestPath: null };
 }
 
-async function benchmarksIn(root: string): Promise<BenchmarkSummary[]> {
+async function datasetsIn(root: string): Promise<DatasetSummary[]> {
   let entries;
   try {
     entries = await readdir(root, { withFileTypes: true });
@@ -83,22 +84,22 @@ async function benchmarksIn(root: string): Promise<BenchmarkSummary[]> {
     return [];
   }
   const dirs = entries.filter((entry) => entry.isDirectory() && !entry.name.startsWith('.')).map((entry) => path.join(root, entry.name));
-  const summaries = await Promise.all(dirs.map(summarizeBenchmark));
-  return summaries.filter((summary): summary is BenchmarkSummary => Boolean(summary));
+  const summaries = await Promise.all(dirs.map(summarizeDataset));
+  return summaries.filter((summary): summary is DatasetSummary => Boolean(summary));
 }
 
-export async function listBenchmarks(): Promise<BenchmarkSummary[]> {
-  const all = [...(await benchmarksIn(introRoot())), ...(await benchmarksIn(benchmarksRoot()))];
+export async function listDatasets(): Promise<DatasetSummary[]> {
+  const all = [...(await datasetsIn(introRoot())), ...(await datasetsIn(datasetsRoot()))];
   return all.sort((a, b) => a.path.localeCompare(b.path));
 }
 
-export async function readBenchmarkDetail(dir: string): Promise<BenchmarkDetail | null> {
-  const summary = await summarizeBenchmark(dir);
+export async function readDatasetDetail(dir: string): Promise<DatasetDetail | null> {
+  const summary = await summarizeDataset(dir);
   if (!summary) return null;
-  const manifestPath = path.join(dir, DATASET_MANIFEST);
-  const tasks: BenchmarkTaskEntry[] = [];
+  const { manifestPath } = summary;
+  const tasks: DatasetTaskEntry[] = [];
 
-  if (await exists(manifestPath)) {
+  if (manifestPath) {
     try {
       const manifest = parseDatasetManifest(await readFile(manifestPath, 'utf8'));
       for (const ref of manifest.tasks) {
@@ -118,7 +119,7 @@ export async function readBenchmarkDetail(dir: string): Promise<BenchmarkDetail 
     }
   }
 
-  return { ...summary, tasks, manifestPath: (await exists(manifestPath)) ? manifestPath : null };
+  return { ...summary, tasks };
 }
 
 export async function expandAddPaths(picked: string[]): Promise<string[]> {

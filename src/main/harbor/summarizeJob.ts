@@ -5,7 +5,7 @@ import { readJsonFile } from './jsonFile';
 import type { HarborJobConfig, HarborJobResult } from './jobJson';
 import { num, text } from './unknown';
 
-function benchmarkFromJobsDir(jobsDir: string): string {
+function folderFromJobsDir(jobsDir: string): string {
   const base = path.basename(jobsDir);
   if (base === 'jobs') return path.basename(path.dirname(jobsDir)) || base;
   return base;
@@ -63,7 +63,7 @@ export async function summarizeJobDir(jobPath: string): Promise<JobSummary | nul
     id: text(result?.id) ?? path.basename(jobPath),
     name: text(config?.job_name) ?? path.basename(jobPath),
     path: jobPath,
-    benchmark: benchmarkFromJobsDir(jobsDir),
+    folder: folderFromJobsDir(jobsDir),
     jobsDir,
     dataset: datasetLabel(config),
     agent: text(config?.agents?.[0]?.name) ?? null,

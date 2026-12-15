@@ -20,7 +20,7 @@ export function JobHeader({
     <header className="job-header">
       <div>
         <h2>{detail.name}</h2>
-        <p className="muted">{detail.dataset ?? detail.benchmark} · {detail.agent ?? '—'} · {detail.model ?? '—'}</p>
+        <p className="muted">{detail.dataset ?? detail.folder} · {detail.agent ?? '—'} · {detail.model ?? '—'}</p>
         <p className="muted">{formatDateTime(detail.startedAt)} → {detail.finishedAt ? formatDateTime(detail.finishedAt) : 'unfinished'}</p>
       </div>
       <div className="score-block">
