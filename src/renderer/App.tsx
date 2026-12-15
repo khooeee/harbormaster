@@ -76,7 +76,6 @@ export function App() {
           key={view.key}
           group={group ?? null}
           onStart={startRun}
-          onClose={() => (view.key ? openDataset(view.key) : setView(null))}
         />
       );
     }
@@ -104,7 +103,6 @@ export function App() {
           runs={runs}
           tab={view.tab}
           onSelectTab={(tab) => setView({ ...view, tab })}
-          onNewRun={() => openNewRun(group.key)}
           onOpenJob={openJob}
           onChanged={refresh}
           onStop={stopRun}
