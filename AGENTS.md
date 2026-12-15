@@ -18,7 +18,7 @@ Electron app for running Harbor benchmarks and inspecting saved job results.
 - `src/main/harbor/` — Harbor job discovery and parsers for `config.json`, `result.json`, `lock.json`, trial results, trajectories, and log tails.
 - `src/main/runner/` — `harbor` CLI resolution and `harbor run` / `harbor jobs resume` / ad-hoc CLI process management.
 - `src/main/datasets/` — dataset and task discovery under `samples/` and `datasets/` (task.toml/dataset.toml scanning) and short-lived `harbor` CLI commands (init/add/remove/sync).
-- `src/main/registry/` — fetches and caches the public dataset list from Harbor Hub.
+- `src/main/registry/` — public dataset list from Harbor Hub (cached), and a dataset's versions from the Hub or the legacy registry.
 - `src/main/settings.ts`, `src/main/ephemeral.ts`, `src/main/paths.ts` — persisted app settings, ephemeral UI state (`ephemeral.json`), and repo/dataset paths.
 - `src/shared/` — IPC API types, Harbor result types, run request/state types, and pure helpers used by main, renderer, and tests.
 - `src/preload.ts` — typed `window.harbor` bridge.
@@ -30,7 +30,7 @@ Electron app for running Harbor benchmarks and inspecting saved job results.
 - `src/renderer/features/sidebar/` — sidebar tree of datasets and their runs, and its menus.
 - `src/renderer/features/job/` — job header, task table, and trial inspector.
 - `src/renderer/features/trial/` — trajectory, verifier, terminal, and log viewers.
-- `src/renderer/features/run/` — run form and run status cards.
+- `src/renderer/features/run/` — run form, its dataset version picker, and run status cards.
 - `src/renderer/features/registry/` — registry dataset browser shown in the run form.
 - `src/renderer/features/dataset/` — dataset page (Runs and Tasks tabs), new dataset/task form, and Harbor CLI actions.
 - `src/renderer/styles.css` — app styles.

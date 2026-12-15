@@ -19,6 +19,7 @@ const api: HarborApi = {
   pickFolder: (startPath) => ipcRenderer.invoke('dialog:pickFolder', startPath),
   listDatasets: () => ipcRenderer.invoke('datasets:list'),
   listRegistryDatasets: (refresh) => ipcRenderer.invoke('registry:list', refresh),
+  listDatasetVersions: (dataset) => ipcRenderer.invoke('registry:versions', dataset),
   getDataset: (path) => ipcRenderer.invoke('datasets:detail', path),
   init: (request) => ipcRenderer.invoke('datasets:init', request),
   addDatasetTasks: (datasetDir, taskPaths) => ipcRenderer.invoke('datasets:addTasks', datasetDir, taskPaths),
