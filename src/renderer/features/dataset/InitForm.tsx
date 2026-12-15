@@ -1,18 +1,18 @@
 import { useEffect, useState } from 'react';
-import type { CliResult, DatasetKind, InitRequest } from '../../../shared/dataset';
+import type { DatasetKind, InitRequest } from '../../../shared/dataset';
 import { datasetSlug } from '../../../shared/datasetSlug';
 
 const NAME_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9._-]*\/[a-zA-Z0-9][a-zA-Z0-9._-]*$/;
 
 export function InitForm({
   kind,
-  datasetsRoot,
+  parentDir,
   onSubmit,
   onCancel,
 }: {
   kind: DatasetKind;
-  datasetsRoot: string;
-  onSubmit: (request: InitRequest) => Promise<CliResult>;
+  parentDir: string;
+  onSubmit: (request: InitRequest) => Promise<void>;
   onCancel: () => void;
 }) {
   const [name, setName] = useState('');
@@ -27,7 +27,7 @@ export function InitForm({
   const [busy, setBusy] = useState(false);
 
   const shortName = name.includes('/') ? name.split('/').pop() ?? '' : '';
-  const suggested = kind === 'dataset' ? `${datasetsRoot}/${datasetSlug(shortName || name)}` : datasetsRoot;
+  const suggested = kind === 'dataset' ? `${parentDir}/${datasetSlug(shortName || name)}` : parentDir;
 
   useEffect(() => {
     if (!locationTouched) setLocation(suggested);
@@ -50,6 +50,8 @@ export function InitForm({
     setBusy(true);
     try {
       await onSubmit(request);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : String(reason));
     } finally {
       setBusy(false);
     }

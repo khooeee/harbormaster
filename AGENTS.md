@@ -21,18 +21,21 @@ Electron app for running Harbor benchmarks and inspecting saved job results.
 - `src/main/settings.ts`, `src/main/ephemeral.ts`, `src/main/paths.ts` — persisted app settings, ephemeral UI state (`ephemeral.json`), and repo/dataset paths.
 - `src/shared/` — IPC API types, Harbor result types, run request/state types, and pure helpers used by main, renderer, and tests.
 - `src/preload.ts` — typed `window.harbor` bridge.
-- `src/renderer/App.tsx` — app state and layout.
-- `src/renderer/useSidebarWidth.ts`, `src/renderer/features/jobs/SidebarResizer.tsx` — resizable job sidebar width, persisted in `ephemeral.json`.
-- `src/renderer/features/jobs/` — job sidebar.
+- `src/shared/groupByDataset.ts`, `src/shared/datasetKey.ts` — which dataset each saved job and live run belongs to.
+- `src/renderer/App.tsx`, `src/renderer/view.ts` — layout and which page the main pane shows.
+- `src/renderer/useHarborData.ts`, `src/renderer/useJobDetail.ts` — data loaded from the main process.
+- `src/renderer/useSidebarWidth.ts`, `src/renderer/features/sidebar/SidebarResizer.tsx` — resizable sidebar width, persisted in `ephemeral.json`.
+- `src/renderer/features/sidebar/` — sidebar tree of datasets and their runs, and its menus.
 - `src/renderer/features/job/` — job header, task table, and trial inspector.
 - `src/renderer/features/trial/` — trajectory, verifier, terminal, and log viewers.
 - `src/renderer/features/run/` — run form and run status cards.
-- `src/renderer/features/dataset/` — dataset and task list, new dataset/task form, and detail with Harbor CLI actions.
+- `src/renderer/features/dataset/` — dataset page (Runs and Tasks tabs), new dataset/task form, and Harbor CLI actions.
 - `src/renderer/styles.css` — app styles.
 
 ## Conventions
 
 - Use Harbor's terms in the UI and code: **dataset** and **task**. Keep "benchmark" for prose about what is being measured.
+- Runs belong to a dataset. Put actions at the level they act on: new dataset in the sidebar header, new run on a dataset, new task in its Tasks tab.
 - Keep files focused and under ~300 lines; prefer one export per file.
 - Do not commit `intro/*/jobs/` or anything under `datasets/`; they are local Harbor output.
 - The app reads Harbor job folders directly; it does not require `harbor view` or a Python server for results.

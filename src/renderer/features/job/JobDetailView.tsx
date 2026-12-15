@@ -8,13 +8,17 @@ import { InvocationDetails } from './InvocationDetails';
 
 export function JobDetailView({
   detail,
+  datasetName,
   runs,
+  onOpenDataset,
   onResume,
   onStopRun,
   onRefresh,
 }: {
   detail: JobDetail;
+  datasetName: string | null;
   runs: RunState[];
+  onOpenDataset: () => void;
   onResume: (jobPath: string) => void;
   onStopRun: (id: string) => void;
   onRefresh: () => void;
@@ -24,7 +28,15 @@ export function JobDetailView({
 
   return (
     <div className="job-detail">
-      <JobHeader detail={detail} activeRun={activeRun} onRefresh={onRefresh} onResume={onResume} onStopRun={onStopRun} />
+      <JobHeader
+        detail={detail}
+        datasetName={datasetName}
+        activeRun={activeRun}
+        onOpenDataset={onOpenDataset}
+        onRefresh={onRefresh}
+        onResume={onResume}
+        onStopRun={onStopRun}
+      />
       {detail.invocation.length > 0 && <InvocationDetails command={detail.invocation} />}
       <div className={`job-body ${selectedTrialPath ? 'with-inspector' : ''}`}>
         <TaskTable trials={detail.trials} selectedPath={selectedTrialPath} onSelect={setSelectedTrialPath} />

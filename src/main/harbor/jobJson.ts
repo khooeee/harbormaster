@@ -5,7 +5,8 @@ export interface HarborAgentConfig {
 
 export interface HarborDatasetConfig {
   name?: string;
-  version?: string;
+  version?: string | null;
+  ref?: string | null;
   path?: string | null;
 }
 

@@ -1,30 +1,27 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { AppPaths } from '../../../shared/appPaths';
+import type { DatasetGroup } from '../../../shared/datasetGroup';
 import { datasetSlug } from '../../../shared/datasetSlug';
+import { defaultRunTarget } from '../../../shared/defaultRunTarget';
 import type { RunRequest } from '../../../shared/runRequest';
-import type { RunState } from '../../../shared/runState';
-import type { AppSettings } from '../../../shared/settings';
-import { RunStatusCard } from './RunStatusCard';
 
 const MODEL_INFO = '{"max_input_tokens":57344,"max_output_tokens":8192,"input_cost_per_token":0,"output_cost_per_token":0}';
 
 export function RunPanel({
-  runs,
-  settings,
+  group,
   onStart,
-  onStop,
   onClose,
 }: {
-  runs: RunState[];
-  settings: AppSettings;
+  /** The dataset to run, or null to choose one in the form. */
+  group: DatasetGroup | null;
   onStart: (request: RunRequest) => Promise<void>;
-  onStop: (id: string) => Promise<void>;
   onClose: () => void;
 }) {
   const [paths, setPaths] = useState<AppPaths | null>(null);
-  const [mode, setMode] = useState<'dataset' | 'path'>('dataset');
-  const [dataset, setDataset] = useState('humanevalfix@1.0');
-  const [taskPath, setTaskPath] = useState('');
+  const [target] = useState(() => defaultRunTarget(group));
+  const [mode, setMode] = useState(target.mode);
+  const [dataset, setDataset] = useState(target.dataset);
+  const [taskPath, setTaskPath] = useState(target.path);
   const [taskLimit, setTaskLimit] = useState('20');
   const [concurrency, setConcurrency] = useState('2');
   const [agent, setAgent] = useState('terminus-2');
@@ -114,17 +111,19 @@ export function RunPanel({
   return (
     <div className="run-panel">
       <header className="run-header">
-        <h2>New Harbor run</h2>
+        <h2>New run{group ? ` · ${group.name}` : ''}</h2>
         <button onClick={onClose}>Close</button>
       </header>
       <div className="run-form">
         <div className="field-row">
-          <label>Source
-            <select value={mode} onChange={(event) => setMode(event.target.value as 'dataset' | 'path')}>
-              <option value="dataset">Registry dataset</option>
-              <option value="path">Local path</option>
-            </select>
-          </label>
+          {!group && (
+            <label>Source
+              <select value={mode} onChange={(event) => setMode(event.target.value as RunRequest['mode'])}>
+                <option value="dataset">Registry dataset</option>
+                <option value="path">Local path</option>
+              </select>
+            </label>
+          )}
           {mode === 'dataset' ? (
             <label>Dataset<input value={dataset} onChange={(event) => setDataset(event.target.value)} placeholder="humanevalfix@1.0" /></label>
           ) : (
@@ -143,20 +142,17 @@ export function RunPanel({
           <label className="checkbox"><input type="checkbox" checked={dockerPlatform} onChange={(event) => setDockerPlatform(event.target.checked)} /> linux/amd64 Docker</label>
         </div>
         <label>model_info<textarea value={modelInfo} onChange={(event) => setModelInfo(event.target.value)} rows={3} /></label>
-        <label>Jobs directory<input value={jobsDir} onChange={(event) => { setJobsDir(event.target.value); setJobsDirTouched(true); }} /></label>
-        <div className="form-actions">
+        <details className="advanced">
+          <summary>Advanced</summary>
+          <label>Jobs directory<input value={jobsDir} onChange={(event) => { setJobsDir(event.target.value); setJobsDirTouched(true); }} /></label>
           <button onClick={pickJobsDir}>Choose…</button>
+        </details>
+        <div className="form-actions">
           <button onClick={loadLocalPreset}>Local qwen4-35b preset</button>
           <button className="primary" disabled={busy} onClick={() => void submit()}>{busy ? 'Starting…' : 'Start run'}</button>
         </div>
-        {settings.jobDirs.length > 0 && <p className="muted">Extra jobs folders are included when browsing results.</p>}
         {error && <p className="error">{error}</p>}
       </div>
-      <section className="recent-runs">
-        <h3>Runs</h3>
-        {runs.length === 0 && <p className="muted">No runs yet.</p>}
-        {runs.slice(0, 5).map((run) => <RunStatusCard key={run.id} run={run} onStop={onStop} />)}
-      </section>
     </div>
   );
 }

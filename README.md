@@ -9,7 +9,11 @@ npm install
 npm start
 ```
 
-The app discovers Harbor jobs under `intro/*/jobs/` and `datasets/*/jobs/`, and can add external jobs folders. Use **New Run** to launch `harbor run` or resume an incomplete job with `harbor jobs resume`. Use **New Dataset** to scaffold datasets and tasks with `harbor init`, manage `dataset.toml` contents, and publish to the Harbor registry.
+The app discovers Harbor jobs under `intro/*/jobs/` and `datasets/*/jobs/`, and can add external jobs folders. The sidebar lists each dataset with its runs inside.
+
+- **+** in the sidebar header creates a local dataset with `harbor init`, or runs one from the registry.
+- **New run** on a dataset launches `harbor run`. Open an incomplete run to resume it with `harbor jobs resume`.
+- A dataset's **Runs** tab compares its runs. Its **Tasks** tab creates tasks, manages `dataset.toml`, and publishes to the Harbor registry.
 
 ## Intro benchmarks
 
