@@ -13,7 +13,6 @@ export function JobDetailView({
   onOpenDataset,
   onResume,
   onStopRun,
-  onRefresh,
 }: {
   detail: JobDetail;
   datasetName: string | null;
@@ -21,7 +20,6 @@ export function JobDetailView({
   onOpenDataset: () => void;
   onResume: (jobPath: string) => void;
   onStopRun: (id: string) => void;
-  onRefresh: () => void;
 }) {
   const [selectedTrialPath, setSelectedTrialPath] = useState<string | null>(null);
   const activeRun = runs.find((run) => run.status === 'running' && run.jobPath === detail.path) ?? null;
@@ -33,7 +31,6 @@ export function JobDetailView({
         datasetName={datasetName}
         activeRun={activeRun}
         onOpenDataset={onOpenDataset}
-        onRefresh={onRefresh}
         onResume={onResume}
         onStopRun={onStopRun}
       />
