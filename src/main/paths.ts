@@ -11,8 +11,8 @@ export function introRoot(): string {
   return path.join(repoRoot(), 'intro');
 }
 
-export function benchmarksRoot(): string {
-  return path.join(repoRoot(), 'benchmarks');
+export function datasetsRoot(): string {
+  return path.join(repoRoot(), 'datasets');
 }
 
 export function settingsPath(): string {

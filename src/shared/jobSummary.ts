@@ -4,7 +4,7 @@ export interface JobSummary {
   id: string;
   name: string;
   path: string;
-  benchmark: string;
+  folder: string;
   jobsDir: string;
   dataset: string | null;
   agent: string | null;

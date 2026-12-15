@@ -1,19 +1,20 @@
 import { useEffect, useState } from 'react';
-import type { CliResult, InitBenchmarkRequest } from '../../../shared/benchmark';
+import type { CliResult, DatasetKind, InitRequest } from '../../../shared/dataset';
 import { datasetSlug } from '../../../shared/datasetSlug';
 
 const NAME_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9._-]*\/[a-zA-Z0-9][a-zA-Z0-9._-]*$/;
 
-export function NewBenchmarkForm({
-  benchmarksRoot,
+export function InitForm({
+  kind,
+  datasetsRoot,
   onSubmit,
   onCancel,
 }: {
-  benchmarksRoot: string;
-  onSubmit: (request: InitBenchmarkRequest) => Promise<CliResult>;
+  kind: DatasetKind;
+  datasetsRoot: string;
+  onSubmit: (request: InitRequest) => Promise<CliResult>;
   onCancel: () => void;
 }) {
-  const [kind, setKind] = useState<'dataset' | 'task'>('dataset');
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [location, setLocation] = useState('');
@@ -26,7 +27,7 @@ export function NewBenchmarkForm({
   const [busy, setBusy] = useState(false);
 
   const shortName = name.includes('/') ? name.split('/').pop() ?? '' : '';
-  const suggested = kind === 'dataset' ? `${benchmarksRoot}/${datasetSlug(shortName || name)}` : benchmarksRoot;
+  const suggested = kind === 'dataset' ? `${datasetsRoot}/${datasetSlug(shortName || name)}` : datasetsRoot;
 
   useEffect(() => {
     if (!locationTouched) setLocation(suggested);
@@ -36,7 +37,7 @@ export function NewBenchmarkForm({
     setError(null);
     if (!NAME_PATTERN.test(name.trim())) return setError('Name must be in org/name format.');
     if (!location.trim()) return setError('Location is required.');
-    const request: InitBenchmarkRequest = {
+    const request: InitRequest = {
       kind,
       name: name.trim(),
       description: description.trim(),
@@ -63,12 +64,6 @@ export function NewBenchmarkForm({
       }}
     >
       <div className="field-row">
-        <label>Kind
-          <select value={kind} onChange={(event) => setKind(event.target.value as 'dataset' | 'task')}>
-            <option value="dataset">Dataset</option>
-            <option value="task">Single task</option>
-          </select>
-        </label>
         <label>Name<input value={name} onChange={(event) => setName(event.target.value)} placeholder="org/name" /></label>
         <label>Location<input value={location} onChange={(event) => { setLocation(event.target.value); setLocationTouched(true); }} /></label>
       </div>
@@ -84,7 +79,7 @@ export function NewBenchmarkForm({
       )}
       <div className="form-actions">
         <button type="button" onClick={onCancel}>Cancel</button>
-        <button className="primary" disabled={busy} type="submit">{busy ? 'Creating…' : 'Create benchmark'}</button>
+        <button className="primary" disabled={busy} type="submit">{busy ? 'Creating…' : `Create ${kind}`}</button>
       </div>
       {kind === 'task' && <p className="muted">A task is created at &lt;location&gt;/&lt;name&gt;.</p>}
       {error && <p className="error">{error}</p>}

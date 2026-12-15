@@ -1,22 +1,23 @@
-export type BenchmarkKind = 'dataset' | 'task' | 'group';
+export type DatasetKind = 'dataset' | 'task';
 
-export interface BenchmarkSummary {
+export interface DatasetSummary {
   path: string;
   name: string;
-  kind: BenchmarkKind;
+  kind: DatasetKind;
   description: string;
   taskCount: number;
+  /** Null for single tasks and for task folders without a dataset.toml. */
+  manifestPath: string | null;
 }
 
-export interface BenchmarkTaskEntry {
+export interface DatasetTaskEntry {
   name: string;
   digest: string | null;
   path: string | null;
 }
 
-export interface BenchmarkDetail extends BenchmarkSummary {
-  tasks: BenchmarkTaskEntry[];
-  manifestPath: string | null;
+export interface DatasetDetail extends DatasetSummary {
+  tasks: DatasetTaskEntry[];
 }
 
 export interface CliResult {
@@ -26,8 +27,8 @@ export interface CliResult {
   stderr: string;
 }
 
-export interface InitBenchmarkRequest {
-  kind: 'dataset' | 'task';
+export interface InitRequest {
+  kind: DatasetKind;
   name: string;
   description: string;
   location: string;
@@ -37,7 +38,7 @@ export interface InitBenchmarkRequest {
   noSolution: boolean;
 }
 
-export interface PublishBenchmarkRequest {
+export interface PublishRequest {
   paths: string[];
   tags: string[];
   visibility: 'private' | 'public';

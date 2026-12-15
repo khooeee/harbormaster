@@ -8,7 +8,7 @@ export function JobListItem({ job, selected, onSelect }: { job: JobSummary; sele
         <strong>{job.name}</strong>
         <span className={`badge status-${job.status}`}>{job.status}</span>
       </span>
-      <span className="job-item-meta">{job.dataset ?? job.benchmark}</span>
+      <span className="job-item-meta">{job.dataset ?? job.folder}</span>
       <span className="job-item-meta">{job.agent ?? '—'} · {job.model ?? '—'}</span>
       <span className="job-item-bottom">
         <span>{job.score}</span>

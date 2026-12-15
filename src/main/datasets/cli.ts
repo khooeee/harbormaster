@@ -1,13 +1,13 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import type { CliResult } from '../../shared/benchmark';
+import type { CliResult } from '../../shared/dataset';
 import { findHarbor } from '../runner/findHarbor';
 
 const execFileAsync = promisify(execFile);
 const MAX_BUFFER = 16 * 1024 * 1024;
 const TIMEOUT_MS = 120_000;
 
-export async function runBenchmarkCli(args: string[], cwd: string): Promise<CliResult> {
+export async function runHarborCli(args: string[], cwd: string): Promise<CliResult> {
   try {
     const harbor = findHarbor();
     const { stdout, stderr } = await execFileAsync(harbor, args, { cwd, maxBuffer: MAX_BUFFER, timeout: TIMEOUT_MS });

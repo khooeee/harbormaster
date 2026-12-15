@@ -9,7 +9,7 @@ npm install
 npm start
 ```
 
-The app discovers Harbor jobs under `intro/*/jobs/` and `benchmarks/*/jobs/`, and can add external jobs folders. Use **New Run** to launch `harbor run` or resume an incomplete job with `harbor jobs resume`. Use **New Benchmark** to scaffold datasets and tasks with `harbor init`, manage `dataset.toml` contents, and publish to the Harbor registry.
+The app discovers Harbor jobs under `intro/*/jobs/` and `datasets/*/jobs/`, and can add external jobs folders. Use **New Run** to launch `harbor run` or resume an incomplete job with `harbor jobs resume`. Use **New Dataset** to scaffold datasets and tasks with `harbor init`, manage `dataset.toml` contents, and publish to the Harbor registry.
 
 ## Intro benchmarks
 
@@ -19,7 +19,7 @@ The app discovers Harbor jobs under `intro/*/jobs/` and `benchmarks/*/jobs/`, an
 - `intro/humanevalfix/` — HumanEvalFix registry benchmark on a local model.
 - `intro/terminal-bench-sample/` — Terminal-Bench 2.0 sample on a local model.
 
-`benchmarks/` is a gitignored local folder for job output; the app monitors it for saved runs.
+`datasets/` is a gitignored local folder for new datasets and job output; the app monitors it for saved runs.
 
 ## Checks
 

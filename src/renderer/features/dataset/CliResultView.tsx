@@ -1,4 +1,4 @@
-import type { CliResult } from '../../../shared/benchmark';
+import type { CliResult } from '../../../shared/dataset';
 
 export function CliResultView({ result, onDismiss }: { result: CliResult; onDismiss: () => void }) {
   const text = [result.stdout, result.stderr].filter((part) => part.trim()).join('\n');
