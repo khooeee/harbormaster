@@ -1,4 +1,4 @@
-import type { CliResult, DatasetDetail, DatasetSummary, InitRequest, PublishRequest } from './dataset';
+import type { CliResult, DatasetDetail, DatasetSummary, InitRequest } from './dataset';
 import type { JobDetail } from './jobDetail';
 import type { JobSummary } from './jobSummary';
 import type { AppPaths } from './appPaths';
@@ -36,7 +36,6 @@ export interface HarborApi {
   removeDatasetTask(datasetDir: string, taskRef: string): Promise<CliResult>;
   syncDataset(datasetDir: string, upgrade: boolean): Promise<CliResult>;
   checkTask(taskPath: string): Promise<RunState>;
-  publish(request: PublishRequest): Promise<RunState>;
   pickFolders(startPath?: string): Promise<string[] | null>;
   onRunChunk(cb: (payload: { id: string; chunk: string }) => void): () => void;
   onRunState(cb: (payload: RunState) => void): () => void;

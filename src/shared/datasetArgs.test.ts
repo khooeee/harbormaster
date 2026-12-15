@@ -4,7 +4,6 @@ import {
   harborAddArgs,
   harborCheckArgs,
   harborInitArgs,
-  harborPublishArgs,
   harborRemoveArgs,
   harborSyncArgs,
 } from './datasetArgs.ts';
@@ -45,10 +44,6 @@ test('builds add/remove/sync args', () => {
   assert.deepEqual(harborSyncArgs('/ds', false), ['sync', '/ds']);
 });
 
-test('builds check and publish args', () => {
+test('builds check args', () => {
   assert.deepEqual(harborCheckArgs('/task'), ['check', '/task']);
-  const publish = harborPublishArgs({ paths: ['/ds'], tags: ['v1', ' '], visibility: 'public' });
-  assert.deepEqual(publish, ['publish', '/ds', '--tag', 'v1', '--public']);
-  const priv = harborPublishArgs({ paths: ['/ds'], tags: [], visibility: 'private' });
-  assert.deepEqual(priv, ['publish', '/ds', '--private']);
 });
