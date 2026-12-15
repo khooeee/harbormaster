@@ -32,6 +32,7 @@ export function RunTargetFields({
       </div>
     );
   }
+  const [name, version = ''] = dataset.split('@');
   return (
     <>
       <div className="field-row">
@@ -45,7 +46,18 @@ export function RunTargetFields({
           <label>Task path<input value={path} onChange={(event) => onChange({ ...target, path: event.target.value })} placeholder="/path/to/task-or-dataset" /></label>
         )}
       </div>
-      {mode === 'dataset' && <RegistryPicker value={dataset} onChange={(next) => onChange({ ...target, dataset: next })} />}
+      {mode === 'dataset' && (
+        <>
+          <RegistryPicker value={name} onChange={(next) => onChange({ ...target, dataset: next })} />
+          {name && (
+            <VersionField
+              dataset={name}
+              value={version}
+              onChange={(next) => onChange({ ...target, dataset: next ? `${name}@${next}` : name })}
+            />
+          )}
+        </>
+      )}
     </>
   );
 }
