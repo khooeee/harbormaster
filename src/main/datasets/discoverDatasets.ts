@@ -2,7 +2,7 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import type { DatasetDetail, DatasetSummary, DatasetTaskEntry } from '../../shared/dataset';
 import { parseDatasetManifest } from '../../shared/datasetManifest';
-import { datasetsRoot, introRoot } from '../paths';
+import { datasetsRoot, samplesRoot } from '../paths';
 
 const DATASET_MANIFEST = 'dataset.toml';
 const TASK_CONFIG = 'task.toml';
@@ -97,7 +97,7 @@ async function datasetsIn(root: string): Promise<DatasetSummary[]> {
 }
 
 export async function listDatasets(): Promise<DatasetSummary[]> {
-  const all = [...(await datasetsIn(introRoot())), ...(await datasetsIn(datasetsRoot()))];
+  const all = [...(await datasetsIn(samplesRoot())), ...(await datasetsIn(datasetsRoot()))];
   return all.sort((a, b) => a.path.localeCompare(b.path));
 }
 

@@ -11,13 +11,13 @@ Electron app for running Harbor benchmarks and inspecting saved job results.
 
 ## Code map
 
-- `intro/` — runnable Harbor benchmark definitions. `jobs/` folders inside are gitignored.
+- `samples/` — runnable Harbor benchmark definitions. `jobs/` folders inside are gitignored.
 - `datasets/` — gitignored local folder for new datasets and Harbor job output; the app monitors it for saved runs.
 - `assets/` — app icon: `icon.svg` is the source, `icon.png` is the dev Dock icon, `icon.icns` is the packaged icon. The SVG uses lighting filters, so render it with Chromium.
 - `src/main.ts`, `src/main/createWindow.ts`, `src/main/registerIpc.ts`, `src/main/applyDevDockIcon.ts`, `src/main/showTooltipsImmediately.ts` — Electron entry, window, IPC handlers, dev Dock icon, and instant native tooltips.
 - `src/main/harbor/` — Harbor job discovery and parsers for `config.json`, `result.json`, `lock.json`, trial results, trajectories, and log tails.
 - `src/main/runner/` — `harbor` CLI resolution and `harbor run` / `harbor jobs resume` / ad-hoc CLI process management.
-- `src/main/datasets/` — dataset and task discovery under `intro/` and `datasets/` (task.toml/dataset.toml scanning) and short-lived `harbor` CLI commands (init/add/remove/sync).
+- `src/main/datasets/` — dataset and task discovery under `samples/` and `datasets/` (task.toml/dataset.toml scanning) and short-lived `harbor` CLI commands (init/add/remove/sync).
 - `src/main/registry/` — fetches and caches the public dataset list from Harbor Hub.
 - `src/main/settings.ts`, `src/main/ephemeral.ts`, `src/main/paths.ts` — persisted app settings, ephemeral UI state (`ephemeral.json`), and repo/dataset paths.
 - `src/shared/` — IPC API types, Harbor result types, run request/state types, and pure helpers used by main, renderer, and tests.
@@ -40,5 +40,5 @@ Electron app for running Harbor benchmarks and inspecting saved job results.
 - Use Harbor's terms in the UI and code: **dataset** and **task**. Keep "benchmark" for prose about what is being measured.
 - Runs belong to a dataset. Put actions at the level they act on: new dataset in the sidebar header, new run on a dataset, new task in its Tasks tab.
 - Keep files focused and under ~300 lines; prefer one export per file.
-- Do not commit `intro/*/jobs/` or anything under `datasets/`; they are local Harbor output.
+- Do not commit `samples/*/jobs/` or anything under `datasets/`; they are local Harbor output.
 - The app reads Harbor job folders directly; it does not require `harbor view` or a Python server for results.

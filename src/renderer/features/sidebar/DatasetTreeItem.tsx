@@ -22,6 +22,7 @@ export function DatasetTreeItem({
   onNewRun: () => void;
 }) {
   const hasJobs = group.jobs.length > 0;
+  const toggle = () => onSetExpanded(!expanded);
   const hidesSelectedJob = !expanded && group.jobs.some((job) => job.path === selectedJobPath);
   // A run that has just started has no row of its own until Harbor saves its job.
   const showsRunningJob = expanded && group.jobs.some((job) => job.status === 'running');
@@ -33,12 +34,22 @@ export function DatasetTreeItem({
           aria-label={`${expanded ? 'Hide' : 'Show'} runs of ${group.name}`}
           aria-expanded={expanded}
           disabled={!hasJobs}
-          onClick={() => onSetExpanded(!expanded)}
+          onClick={toggle}
         >
           {hasJobs ? (expanded ? '▾' : '▸') : ''}
         </button>
         {group.running && !showsRunningJob && <RunningSpinner />}
-        <button className="tree-name" title={group.dataset?.path ?? group.name} onClick={onOpen}>{group.name}</button>
+        <button
+          className="tree-name"
+          title={group.dataset?.path ?? group.name}
+          aria-expanded={hasJobs ? expanded : undefined}
+          onClick={() => {
+            if (hasJobs) toggle();
+            onOpen();
+          }}
+        >
+          {group.name}
+        </button>
         <button className="tree-add" aria-label={`New run of ${group.name}`} title="New run" onClick={onNewRun}>+</button>
       </div>
       {expanded && hasJobs && (

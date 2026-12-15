@@ -7,8 +7,8 @@ export function repoRoot(): string {
   return path.resolve(__dirname, '..', '..');
 }
 
-export function introRoot(): string {
-  return path.join(repoRoot(), 'intro');
+export function samplesRoot(): string {
+  return path.join(repoRoot(), 'samples');
 }
 
 export function datasetsRoot(): string {

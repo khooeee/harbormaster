@@ -40,10 +40,10 @@ test('registry runs get a group without local files, whatever their version', ()
 });
 
 test('local runs join the dataset their path is in, even with a shared folder name', () => {
-  const datasets = [dataset('/r/datasets/a'), dataset('/r/intro/a', { runPath: '/r/intro/a/tasks' })];
-  const groups = groupByDataset(datasets, [job('/r/datasets/a/jobs', '2026-12-01', { path: '/r/intro/a/tasks/one' })], []);
-  assert.deepEqual(groups.map((group) => [group.key, group.jobs.length]), [['/r/intro/a', 1], ['a', 0]]);
-  assert.deepEqual(defaultRunTarget(groups[0]), { mode: 'path', dataset: '', path: '/r/intro/a/tasks' });
+  const datasets = [dataset('/r/datasets/a'), dataset('/r/samples/a', { runPath: '/r/samples/a/tasks' })];
+  const groups = groupByDataset(datasets, [job('/r/datasets/a/jobs', '2026-12-01', { path: '/r/samples/a/tasks/one' })], []);
+  assert.deepEqual(groups.map((group) => [group.key, group.jobs.length]), [['/r/samples/a', 1], ['a', 0]]);
+  assert.deepEqual(defaultRunTarget(groups[0]), { mode: 'path', dataset: '', path: '/r/samples/a/tasks' });
 });
 
 test('published datasets join their local copy by manifest name', () => {
@@ -52,12 +52,12 @@ test('published datasets join their local copy by manifest name', () => {
 });
 
 test('runs without a source fall back to their jobs folder', () => {
-  const groups = groupByDataset([dataset('/r/intro/c')], [job('/r/datasets/c/jobs', '2026-12-01')], []);
+  const groups = groupByDataset([dataset('/r/samples/c')], [job('/r/datasets/c/jobs', '2026-12-01')], []);
   assert.deepEqual(groups.map((group) => [group.key, group.jobs.length]), [['c', 1]]);
 });
 
 test('a started run shows its dataset before any job is saved', () => {
-  const groups = groupByDataset([dataset('/r/intro/a')], [], [
+  const groups = groupByDataset([dataset('/r/samples/a')], [], [
     run('/r/datasets/new/jobs', { source: { ...NO_SOURCE, name: 'new' } }),
     run(null, { kind: 'cli' }),
   ]);

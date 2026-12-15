@@ -29,9 +29,10 @@ export function App() {
       ? groups.find((candidate) => candidate.key === view.key)
       : undefined;
 
-  const openDataset = (key: string, tab: DatasetTab = 'runs') => {
+  const showDataset = (key: string, tab: DatasetTab = 'runs') => setView({ kind: 'dataset', key, tab });
+  const openDataset = (key: string, tab?: DatasetTab) => {
     setExpanded(key, true);
-    setView({ kind: 'dataset', key, tab });
+    showDataset(key, tab);
   };
   const openJob = (path: string) => setView({ kind: 'job', path });
   const openNewRun = (key: string | null) => setView({ kind: 'new-run', key });
@@ -105,7 +106,7 @@ export function App() {
         view={view}
         isExpanded={isExpanded}
         onSetExpanded={setExpanded}
-        onOpenDataset={openDataset}
+        onOpenDataset={showDataset}
         onOpenJob={openJob}
         onNewRun={openNewRun}
         onNewDataset={() => setView({ kind: 'new-dataset' })}
