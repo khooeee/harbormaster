@@ -5,6 +5,9 @@ import { TaskTable } from './TaskTable';
 import { TrialInspector } from './TrialInspector';
 import { JobHeader } from './JobHeader';
 import { InvocationDetails } from './InvocationDetails';
+import { PanelResizer } from '../../PanelResizer';
+import { useInspectorWidth } from '../../useInspectorWidth';
+import { INSPECTOR_DEFAULT_WIDTH } from '../../../shared/inspectorWidth';
 
 export function JobDetailView({
   detail,
@@ -22,6 +25,7 @@ export function JobDetailView({
   onStopRun: (id: string) => void;
 }) {
   const [selectedTrialPath, setSelectedTrialPath] = useState<string | null>(null);
+  const [inspectorWidth, setInspectorWidth] = useInspectorWidth();
   const activeRun = runs.find((run) => run.status === 'running' && run.jobPath === detail.path) ?? null;
 
   return (
@@ -35,9 +39,17 @@ export function JobDetailView({
         onStopRun={onStopRun}
       />
       {detail.invocation.length > 0 && <InvocationDetails command={detail.invocation} />}
-      <div className={`job-body ${selectedTrialPath ? 'with-inspector' : ''}`}>
+      <div
+        className={`job-body ${selectedTrialPath ? 'with-inspector' : ''}`}
+        style={selectedTrialPath ? { gridTemplateColumns: `minmax(0, 1fr) 7px ${inspectorWidth}px` } : undefined}
+      >
         <TaskTable trials={detail.trials} selectedPath={selectedTrialPath} onSelect={setSelectedTrialPath} />
-        {selectedTrialPath && <TrialInspector trialPath={selectedTrialPath} onClose={() => setSelectedTrialPath(null)} />}
+        {selectedTrialPath && (
+          <>
+            <PanelResizer width={inspectorWidth} onResize={setInspectorWidth} defaultWidth={INSPECTOR_DEFAULT_WIDTH} invert />
+            <TrialInspector trialPath={selectedTrialPath} onClose={() => setSelectedTrialPath(null)} />
+          </>
+        )}
       </div>
     </div>
   );

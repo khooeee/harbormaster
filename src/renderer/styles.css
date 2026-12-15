@@ -156,7 +156,7 @@ body.resizing { cursor: col-resize; user-select: none; }
 .score { font-size: 28px; font-weight: 700; color: var(--pass); }
 .job-actions { display: flex; gap: 8px; }
 .job-body { display: grid; gap: 14px; }
-.job-body.with-inspector { grid-template-columns: minmax(0, 1fr) minmax(420px, 560px); align-items: start; }
+.job-body.with-inspector { align-items: start; }
 
 .task-table { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
 .filters { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; border-bottom: 1px solid var(--border); }
