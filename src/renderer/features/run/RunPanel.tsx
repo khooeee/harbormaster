@@ -4,10 +4,12 @@ import type { DatasetGroup } from '../../../shared/datasetGroup';
 import { datasetSlug } from '../../../shared/datasetSlug';
 import { defaultRunTarget } from '../../../shared/defaultRunTarget';
 import type { RunRequest } from '../../../shared/runRequest';
+import { FilterSelect } from './FilterSelect';
 import { RunTargetFields } from './RunTargetFields';
 import { HARBOR_AGENTS } from './harborAgents';
 
 const MODEL_INFO = '{"max_input_tokens":57344,"max_output_tokens":8192,"input_cost_per_token":0,"output_cost_per_token":0}';
+const AGENT_OPTIONS = HARBOR_AGENTS.map((name) => ({ value: name, label: name }));
 
 export function RunPanel({
   group,
@@ -121,7 +123,7 @@ export function RunPanel({
         <div className="field-row">
           <label>Max tasks (blank = all)<input value={taskLimit} onChange={(event) => setTaskLimit(event.target.value)} placeholder="all" /></label>
           <label>Concurrency<input value={concurrency} onChange={(event) => setConcurrency(event.target.value)} /></label>
-          <label>Agent<select value={agent} onChange={(event) => setAgent(event.target.value)}>{HARBOR_AGENTS.map((name) => <option key={name} value={name}>{name}</option>)}</select></label>
+          <FilterSelect label="Agent" filterLabel="Filter agents" options={AGENT_OPTIONS} value={agent} onChange={setAgent} />
           <label>Model<input value={model} onChange={(event) => setModel(event.target.value)} /></label>
         </div>
         <div className="field-row">
