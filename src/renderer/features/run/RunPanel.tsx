@@ -131,7 +131,7 @@ export function RunPanel({
           )}
         </div>
         <div className="field-row">
-          <label>Tasks<input value={taskLimit} onChange={(event) => setTaskLimit(event.target.value)} placeholder="all" /></label>
+          <label>Max tasks (blank = all)<input value={taskLimit} onChange={(event) => setTaskLimit(event.target.value)} placeholder="all" /></label>
           <label>Concurrency<input value={concurrency} onChange={(event) => setConcurrency(event.target.value)} /></label>
           <label>Agent<input value={agent} onChange={(event) => setAgent(event.target.value)} /></label>
           <label>Model<input value={model} onChange={(event) => setModel(event.target.value)} /></label>
