@@ -45,6 +45,7 @@ export function DatasetSidebar({
           <HeaderMenu
             label="Add dataset"
             icon="+"
+            shortcutKey="n"
             items={[
               { label: 'Create local dataset', onSelect: onNewDataset },
               { label: 'Run from registry', onSelect: () => onNewRun(null) },
