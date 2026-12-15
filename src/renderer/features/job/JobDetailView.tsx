@@ -24,7 +24,7 @@ export function JobDetailView({
   onRefresh: () => void;
 }) {
   const [selectedTrialPath, setSelectedTrialPath] = useState<string | null>(null);
-  const activeRun = runs.find((run) => run.status === 'running' && (run.jobPath === detail.path || run.jobsDir === detail.jobsDir)) ?? null;
+  const activeRun = runs.find((run) => run.status === 'running' && run.jobPath === detail.path) ?? null;
 
   return (
     <div className="job-detail">

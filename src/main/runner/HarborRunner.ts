@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { BrowserWindow } from 'electron';
+import { harborJobName } from '../../shared/harborJobName';
 import { harborResumeArgs } from '../../shared/harborResumeArgs';
 import { harborRunArgs } from '../../shared/harborRunArgs';
 import { harborRunEnv } from '../../shared/harborRunEnv';
@@ -32,10 +33,12 @@ export class HarborRunner {
 
   async startRun(request: RunRequest): Promise<RunState> {
     const harbor = findHarbor();
-    const args = harborRunArgs(request);
+    // Named here so the run can be matched to its job before Harbor saves it.
+    const jobName = harborJobName(new Date());
+    const args = harborRunArgs(request, jobName);
     const env = harborRunEnv(request, process.env);
     await mkdir(request.jobsDir, { recursive: true });
-    return this.launch('run', harbor, args, request.jobsDir, env, null, request.jobsDir, requestSource(request));
+    return this.launch('run', harbor, args, request.jobsDir, env, path.join(request.jobsDir, jobName), request.jobsDir, requestSource(request));
   }
 
   async resumeJob(jobPath: string): Promise<RunState> {
