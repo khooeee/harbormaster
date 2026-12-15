@@ -6,7 +6,6 @@ import type { RunState } from '../../../shared/runState';
 import type { DatasetTab } from '../../view';
 import { DatasetRuns } from './DatasetRuns';
 import { DatasetTasks } from './DatasetTasks';
-import { KindBadge } from './KindBadge';
 
 export function DatasetPage({
   group,
@@ -33,7 +32,7 @@ export function DatasetPage({
   const { origin, source } = datasetOrigin(group);
   const version = shortDatasetVersion(source?.version ?? null);
   const subtitle = dataset
-    ? dataset.path
+    ? `local ${dataset.kind} · ${dataset.path}`
     : origin === 'registry'
       ? `From the Harbor registry${version ? ` · version ${version}` : ''}`
       : origin === 'path'
@@ -43,7 +42,7 @@ export function DatasetPage({
     <div className="dataset-page">
       <header className="job-header">
         <div>
-          <h2>{group.name} {dataset && <KindBadge dataset={dataset} />}</h2>
+          <h2>{group.name}</h2>
           {dataset?.description && <p className="muted">{dataset.description}</p>}
           <p className="muted dataset-path">{subtitle}</p>
         </div>
