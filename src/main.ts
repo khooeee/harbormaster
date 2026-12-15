@@ -5,6 +5,7 @@ import { registerIpc } from './main/registerIpc';
 import { EphemeralStore } from './main/ephemeral';
 import { HarborRunner } from './main/runner/HarborRunner';
 import { SettingsStore } from './main/settings';
+import { showTooltipsImmediately } from './main/showTooltipsImmediately';
 
 app.setName('Harbormaster');
 
@@ -24,6 +25,7 @@ if (!app.requestSingleInstanceLock()) {
 
   void app.whenReady().then(() => {
     applyDevDockIcon();
+    showTooltipsImmediately();
     registerIpc({ settings, ephemeral, runner });
     mainWindow = createWindow();
     mainWindow.on('closed', () => {
