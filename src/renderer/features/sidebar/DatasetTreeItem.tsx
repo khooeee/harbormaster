@@ -75,6 +75,9 @@ export function DatasetTreeItem({
           {hasJobs ? (expanded ? '▾' : '▸') : ''}
         </button>
         {group.running && !showsRunningJob && <RunningSpinner />}
+        {!group.running && group.jobs[0] && (
+          <span className={`dot status-${group.jobs[0].status}`} role="img" aria-label={group.jobs[0].status} />
+        )}
         <button
           className="tree-name"
           title={datasetTooltip(group)}
