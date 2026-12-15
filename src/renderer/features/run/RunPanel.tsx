@@ -14,12 +14,10 @@ const AGENT_OPTIONS = HARBOR_AGENTS.map((name) => ({ value: name, label: name })
 export function RunPanel({
   group,
   onStart,
-  onClose,
 }: {
   /** The dataset to run, or null to choose one in the form. */
   group: DatasetGroup | null;
   onStart: (request: RunRequest) => Promise<void>;
-  onClose: () => void;
 }) {
   const [paths, setPaths] = useState<AppPaths | null>(null);
   const [target, setTarget] = useState(() => defaultRunTarget(group));
@@ -116,7 +114,6 @@ export function RunPanel({
     <div className="run-panel">
       <header className="run-header">
         <h2>New run</h2>
-        <button onClick={onClose}>Close</button>
       </header>
       <div className="run-form">
         <RunTargetFields target={target} fixed={fixed} onChange={setTarget} />

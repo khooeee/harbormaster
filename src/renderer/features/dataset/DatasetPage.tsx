@@ -12,7 +12,6 @@ export function DatasetPage({
   runs,
   tab,
   onSelectTab,
-  onNewRun,
   onOpenJob,
   onChanged,
   onStop,
@@ -22,7 +21,6 @@ export function DatasetPage({
   runs: RunState[];
   tab: DatasetTab;
   onSelectTab: (tab: DatasetTab) => void;
-  onNewRun: () => void;
   onOpenJob: (path: string) => void;
   onChanged: () => Promise<unknown>;
   onStop: (id: string) => Promise<void>;
@@ -45,9 +43,6 @@ export function DatasetPage({
           <h2>{group.name}</h2>
           {dataset?.description && <p className="muted">{dataset.description}</p>}
           <p className="muted dataset-path">{subtitle}</p>
-        </div>
-        <div className="job-actions">
-          <button className="primary" onClick={onNewRun}>New run</button>
         </div>
       </header>
       <nav className="page-tabs">
