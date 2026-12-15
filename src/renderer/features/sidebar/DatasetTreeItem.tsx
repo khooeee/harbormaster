@@ -1,5 +1,6 @@
 import type { DatasetGroup } from '../../../shared/datasetGroup';
 import { JobListItem } from './JobListItem';
+import { RunningSpinner } from './RunningSpinner';
 
 export function DatasetTreeItem({
   group,
@@ -22,6 +23,8 @@ export function DatasetTreeItem({
 }) {
   const hasJobs = group.jobs.length > 0;
   const hidesSelectedJob = !expanded && group.jobs.some((job) => job.path === selectedJobPath);
+  // A run that has just started has no row of its own until Harbor saves its job.
+  const showsRunningJob = expanded && group.jobs.some((job) => job.status === 'running');
   return (
     <li>
       <div className={`tree-row ${selected || hidesSelectedJob ? 'selected' : ''}`}>
@@ -34,8 +37,8 @@ export function DatasetTreeItem({
         >
           {hasJobs ? (expanded ? '▾' : '▸') : ''}
         </button>
+        {group.running && !showsRunningJob && <RunningSpinner />}
         <button className="tree-name" title={group.dataset?.path ?? group.name} onClick={onOpen}>{group.name}</button>
-        {group.running && <span className="dot status-running" role="img" aria-label="Running" />}
         <button className="tree-add" aria-label={`New run of ${group.name}`} title="New run" onClick={onNewRun}>+</button>
       </div>
       {expanded && hasJobs && (
