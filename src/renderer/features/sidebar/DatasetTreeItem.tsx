@@ -39,6 +39,7 @@ export function DatasetTreeItem({
   const hidesSelectedJob = !expanded && group.jobs.some((job) => job.path === selectedJobPath);
   // A run that has just started has no row of its own until Harbor saves its job.
   const showsRunningJob = expanded && group.jobs.some((job) => job.status === 'running');
+  const status = group.running ? 'running' : group.jobs[0]?.status;
   const canDeleteDataset =
     group.dataset != null && datasetsRoot != null && group.dataset.path !== datasetsRoot && isInside(group.dataset.path, datasetsRoot);
 
@@ -74,9 +75,11 @@ export function DatasetTreeItem({
         >
           {hasJobs ? (expanded ? '▾' : '▸') : ''}
         </button>
-        {group.running && !showsRunningJob && <RunningSpinner />}
-        {!group.running && group.jobs[0] && (
-          <span className={`dot status-${group.jobs[0].status}`} role="img" aria-label={group.jobs[0].status} />
+        {/* The running job's own row spins, so its dataset shows a still dot. */}
+        {group.running && !showsRunningJob ? (
+          <RunningSpinner />
+        ) : (
+          status && <span className={`dot status-${status}`} role="img" aria-label={status} />
         )}
         <button
           className="tree-name"
