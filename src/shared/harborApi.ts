@@ -4,6 +4,7 @@ import type { JobSummary } from './jobSummary';
 import type { AppPaths } from './appPaths';
 import type { EphemeralState } from './ephemeral';
 import type { AppSettings } from './settings';
+import type { RegistryDataset } from './registryDataset';
 import type { RunRequest } from './runRequest';
 import type { RunState } from './runState';
 import type { TrialDetail } from './trialDetail';
@@ -24,6 +25,7 @@ export interface HarborApi {
   updateEphemeral(patch: Partial<EphemeralState>): Promise<EphemeralState>;
   openSettings(): Promise<void>;
   listDatasets(): Promise<DatasetSummary[]>;
+  listRegistryDatasets(refresh: boolean): Promise<RegistryDataset[]>;
   getDataset(path: string): Promise<DatasetDetail | null>;
   init(request: InitRequest): Promise<CliResult>;
   addDatasetTasks(datasetDir: string, taskPaths: string[]): Promise<CliResult>;
