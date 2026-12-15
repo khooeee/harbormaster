@@ -20,8 +20,6 @@ The app discovers Harbor jobs under `intro/*/jobs/` and `datasets/*/jobs/`, and 
 `intro/` contains runnable Harbor benchmark definitions:
 
 - `intro/beginner/` — one hello-world task for Oracle/nop/Codex/local models.
-- `intro/humanevalfix/` — HumanEvalFix registry benchmark on a local model.
-- `intro/terminal-bench-sample/` — Terminal-Bench 2.0 sample on a local model.
 
 `datasets/` is a gitignored local folder for new datasets and job output; the app monitors it for saved runs.
 
