@@ -157,7 +157,9 @@ body.resizing { cursor: col-resize; user-select: none; }
 .job-actions { display: flex; gap: 8px; }
 .job-body { display: grid; gap: 14px; }
 .job-body.with-inspector { align-items: start; column-gap: 4px; }
-.job-body .resizer { align-self: stretch; }
+.job-body .resizer { align-self: stretch; border-left: none; position: relative; }
+.job-body .resizer::before { content: ''; position: absolute; left: 3px; top: 0; bottom: 0; width: 1px; background: var(--border); }
+.job-body .resizer:hover::before, body.resizing .job-body .resizer::before { background: var(--accent); }
 
 .task-table { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
 .filters { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; border-bottom: 1px solid var(--border); }
