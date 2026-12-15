@@ -22,6 +22,7 @@ import { readJobDetail } from './harbor/readJobDetail';
 import { readTrialDetail } from './harbor/readTrialDetail';
 import { datasetsRoot, repoRoot, samplesRoot, settingsPath } from './paths';
 import { EphemeralStore } from './ephemeral';
+import { fetchDatasetVersions } from './registry/fetchDatasetVersions';
 import { listRegistryDatasets } from './registry/listRegistryDatasets';
 import { HarborRunner } from './runner/HarborRunner';
 import { SettingsStore } from './settings';
@@ -68,6 +69,7 @@ export function registerIpc({
   ipcMain.handle('datasets:detail', async (_event, dir: string) => readDatasetDetail(dir));
 
   ipcMain.handle('registry:list', (_event, refresh: boolean) => listRegistryDatasets(refresh));
+  ipcMain.handle('registry:versions', (_event, dataset: string) => fetchDatasetVersions(dataset));
 
   ipcMain.handle('datasets:init', async (_event, request: InitRequest) => {
     await mkdir(path.dirname(request.location), { recursive: true });

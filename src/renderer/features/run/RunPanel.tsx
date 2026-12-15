@@ -4,7 +4,7 @@ import type { DatasetGroup } from '../../../shared/datasetGroup';
 import { datasetSlug } from '../../../shared/datasetSlug';
 import { defaultRunTarget } from '../../../shared/defaultRunTarget';
 import type { RunRequest } from '../../../shared/runRequest';
-import { RegistryPicker } from '../registry/RegistryPicker';
+import { RunTargetFields } from './RunTargetFields';
 
 const MODEL_INFO = '{"max_input_tokens":57344,"max_output_tokens":8192,"input_cost_per_token":0,"output_cost_per_token":0}';
 
@@ -19,10 +19,10 @@ export function RunPanel({
   onClose: () => void;
 }) {
   const [paths, setPaths] = useState<AppPaths | null>(null);
-  const [target] = useState(() => defaultRunTarget(group));
-  const [mode, setMode] = useState(target.mode);
-  const [dataset, setDataset] = useState(target.dataset);
-  const [taskPath, setTaskPath] = useState(target.path);
+  const [target, setTarget] = useState(() => defaultRunTarget(group));
+  // Runs saved without a dataset or path leave nothing to fix the form to.
+  const [fixed] = useState(group != null && Boolean(target.dataset || target.path));
+  const { mode, dataset, path: taskPath } = target;
   const [taskLimit, setTaskLimit] = useState('20');
   const [concurrency, setConcurrency] = useState('2');
   const [agent, setAgent] = useState('terminus-2');
@@ -116,23 +116,7 @@ export function RunPanel({
         <button onClick={onClose}>Close</button>
       </header>
       <div className="run-form">
-        <div className="field-row">
-          {!group && (
-            <label>Source
-              <select value={mode} onChange={(event) => setMode(event.target.value as RunRequest['mode'])}>
-                <option value="dataset">Registry dataset</option>
-                <option value="path">Local path</option>
-              </select>
-            </label>
-          )}
-          {mode === 'dataset' && group && (
-            <label>Dataset<input value={dataset} onChange={(event) => setDataset(event.target.value)} placeholder="humanevalfix@1.0" /></label>
-          )}
-          {mode === 'path' && (
-            <label>Task path<input value={taskPath} onChange={(event) => setTaskPath(event.target.value)} placeholder="/path/to/task-or-dataset" /></label>
-          )}
-        </div>
-        {mode === 'dataset' && !group && <RegistryPicker value={dataset} onChange={setDataset} />}
+        <RunTargetFields target={target} fixed={fixed} onChange={setTarget} />
         <div className="field-row">
           <label>Max tasks (blank = all)<input value={taskLimit} onChange={(event) => setTaskLimit(event.target.value)} placeholder="all" /></label>
           <label>Concurrency<input value={concurrency} onChange={(event) => setConcurrency(event.target.value)} /></label>
