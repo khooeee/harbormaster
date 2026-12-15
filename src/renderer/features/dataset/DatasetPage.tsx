@@ -32,7 +32,7 @@ export function DatasetPage({
   const { origin, source } = datasetOrigin(group);
   const version = shortDatasetVersion(source?.version ?? null);
   const subtitle = dataset
-    ? `local ${dataset.kind} · ${dataset.path}`
+    ? `Local ${dataset.kind} · ${dataset.path}`
     : origin === 'registry'
       ? `From the Harbor registry${version ? ` · version ${version}` : ''}`
       : origin === 'path'
