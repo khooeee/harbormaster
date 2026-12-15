@@ -45,7 +45,7 @@ export function RunPanel({
     let source = dataset;
     if (mode === 'path') {
       const parts = taskPath.split('/');
-      const rootIndex = parts.findIndex((part) => part === 'intro' || part === 'datasets');
+      const rootIndex = parts.findIndex((part) => part === 'samples' || part === 'datasets');
       source = rootIndex >= 0 && parts[rootIndex + 1]
         ? parts[rootIndex + 1]
         : parts.filter(Boolean).pop() ?? 'custom';
