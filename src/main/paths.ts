@@ -1,15 +1,9 @@
 import path from 'node:path';
 import { app } from 'electron';
 
-/**
- * The folder that holds `samples/` and `datasets/`: the repo under `npm start`, `~/skipper` in the
- * installed app, whose own files are read-only or replaced on update.
- */
+/** The folder that holds `samples/` and `datasets/`, shared by the installed app and `npm start`. */
 export function dataRoot(): string {
-  const override = process.env.SKIPPER_REPO_ROOT;
-  if (override) return override;
-  if (app.isPackaged) return path.join(app.getPath('home'), 'skipper');
-  return path.resolve(__dirname, '..', '..');
+  return process.env.SKIPPER_DATA_ROOT || path.join(app.getPath('home'), 'skipper');
 }
 
 export function samplesRoot(): string {

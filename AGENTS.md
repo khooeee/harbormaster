@@ -11,16 +11,16 @@ Electron app for running Harbor benchmarks and inspecting saved job results.
 
 ## Code map
 
-- `samples/` — runnable Harbor benchmark definitions, also shipped inside the installed app. `jobs/` folders inside are gitignored.
-- `datasets/` — gitignored local folder for new datasets and Harbor job output; the app monitors it for saved runs.
+- `samples/` — runnable Harbor benchmark definitions, shipped with the app and copied to `~/skipper/samples` when that folder is missing. `jobs/` folders inside are gitignored.
+- `~/skipper/` — the data folder, outside the repo: `samples/`, plus `datasets/` for new datasets and Harbor job output. The app monitors it for saved runs. `SKIPPER_DATA_ROOT` points the app at another folder, such as this repo, where `datasets/` is gitignored.
 - `assets/` — app icon: `icon.svg` is the source, `icon.png` is the dev Dock icon, `icon.icns` is the packaged icon. The SVG uses lighting filters, so render it with Chromium.
 - `src/main.ts`, `src/main/createWindow.ts`, `src/main/registerIpc.ts`, `src/main/applyDevDockIcon.ts`, `src/main/showTooltipsImmediately.ts` — Electron entry, window, IPC handlers, dev Dock icon, and instant native tooltips.
 - `src/main/harbor/` — Harbor job discovery and parsers for `config.json`, `result.json`, `lock.json`, trial results, trajectories, and log tails. `deleteJobs.ts` guards and removes job folders.
 - `src/main/runner/` — `harbor` CLI resolution and `harbor run` / `harbor jobs resume` / ad-hoc CLI process management.
 - `src/main/datasets/` — dataset and task discovery under `samples/` and `datasets/` (task.toml/dataset.toml scanning), short-lived `harbor` CLI commands (init/add/remove/sync), and dataset folder deletion (`deleteDataset.ts`, `datasets/` only).
 - `src/main/registry/` — public dataset list from Harbor Hub (cached), and a dataset's versions from the Hub or the legacy registry.
-- `src/main/settings.ts`, `src/main/ephemeral.ts`, `src/main/paths.ts` — persisted app settings, ephemeral UI state (`ephemeral.json`), and the data folder paths: the repo under `npm start`, `~/skipper` in the installed app.
-- `src/main/prepareDataFolder.ts` — creates `~/skipper` and copies in the bundled samples when the installed app launches.
+- `src/main/settings.ts`, `src/main/ephemeral.ts`, `src/main/paths.ts` — persisted app settings, ephemeral UI state (`ephemeral.json`), and the data folder paths.
+- `src/main/prepareDataFolder.ts` — creates the data folder and copies in the samples on launch.
 - `src/main/shellEnv/` — the user's login shell environment, which every `harbor` command runs with so it finds Docker and API keys when the app starts from the Dock.
 - `src/shared/` — IPC API types, Harbor result types, run request/state types, and pure helpers used by main, renderer, and tests.
 - `src/preload.ts` — typed `window.harbor` bridge.
