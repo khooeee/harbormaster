@@ -6,10 +6,8 @@ export function InvocationDetails({ command }: { command: string[] }) {
   return (
     <details className="invocation">
       <summary>Command</summary>
-      <div className="invocation-command">
-        <pre>{text}</pre>
-        <CopyButton text={text} label="Copy command" />
-      </div>
+      <pre>{text}</pre>
+      <CopyButton text={text} label="Copy command" />
     </details>
   );
 }

@@ -243,9 +243,8 @@ label.checkbox input { width: auto; }
 .run-command, .run-log { margin: 0; font-size: 12px; }
 .invocation { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; }
 .invocation summary { cursor: pointer; }
-.invocation-command { position: relative; margin-top: 8px; }
-.invocation-command pre { margin: 0; padding-right: 44px; }
-.invocation-command .copy-button { position: absolute; top: 6px; right: 6px; }
+.invocation pre { margin: 8px 0 0; }
+.invocation .copy-button { margin-top: 6px; }
 .copy-button { display: grid; place-items: center; padding: 5px; color: var(--muted); }
 .copy-button:hover { color: var(--accent); }
 .copy-button.copied { color: var(--pass); }
