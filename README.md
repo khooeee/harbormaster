@@ -1,4 +1,4 @@
-# Harbormaster
+# Skipper
 
 Desktop app for running Harbor benchmarks and inspecting saved results.
 

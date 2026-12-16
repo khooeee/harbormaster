@@ -7,7 +7,7 @@ import { HarborRunner } from './main/runner/HarborRunner';
 import { SettingsStore } from './main/settings';
 import { showTooltipsImmediately } from './main/showTooltipsImmediately';
 
-app.setName('Harbormaster');
+app.setName('Skipper');
 
 const settings = new SettingsStore();
 const ephemeral = new EphemeralStore();

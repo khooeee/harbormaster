@@ -2,7 +2,7 @@ import path from 'node:path';
 import { app } from 'electron';
 
 export function repoRoot(): string {
-  const override = process.env.HARBORMASTER_REPO_ROOT;
+  const override = process.env.SKIPPER_REPO_ROOT;
   if (override) return override;
   return path.resolve(__dirname, '..', '..');
 }
