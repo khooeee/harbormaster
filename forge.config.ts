@@ -3,7 +3,7 @@ import { VitePlugin } from '@electron-forge/plugin-vite';
 
 const config: ForgeConfig = {
   packagerConfig: {
-    name: 'Harbormaster',
+    name: 'Skipper',
     icon: './assets/icon',
   },
   plugins: [

@@ -1,4 +1,4 @@
-# Harbormaster
+# Skipper
 
 Electron app for running Harbor benchmarks and inspecting saved job results.
 

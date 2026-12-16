@@ -1,6 +1,6 @@
 {
-  "name": "harbormaster",
-  "productName": "Harbormaster",
+  "name": "skipper",
+  "productName": "Skipper",
   "version": "0.1.0",
   "description": "Desktop app for running and inspecting Harbor benchmarks",
   "main": ".vite/build/main.cjs",
