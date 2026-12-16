@@ -45,22 +45,16 @@ export function DatasetPage({
           <p className="muted dataset-path">{subtitle}</p>
         </div>
       </header>
-      <nav className="page-tabs">
-        <button className={tab === 'runs' ? 'active' : ''} aria-pressed={tab === 'runs'} onClick={() => onSelectTab('runs')}>Runs ({group.jobs.length})</button>
-        <button className={tab === 'tasks' ? 'active' : ''} aria-pressed={tab === 'tasks'} onClick={() => onSelectTab('tasks')}>Tasks{dataset ? ` (${dataset.taskCount})` : ''}</button>
-      </nav>
-      {tab === 'runs' ? (
+      {dataset && (
+        <nav className="page-tabs">
+          <button className={tab === 'runs' ? 'active' : ''} aria-pressed={tab === 'runs'} onClick={() => onSelectTab('runs')}>Runs ({group.jobs.length})</button>
+          <button className={tab === 'tasks' ? 'active' : ''} aria-pressed={tab === 'tasks'} onClick={() => onSelectTab('tasks')}>Tasks ({dataset.taskCount})</button>
+        </nav>
+      )}
+      {!dataset || tab === 'runs' ? (
         <DatasetRuns group={group} onOpenJob={onOpenJob} onStop={onStop} onDeleteJob={onDeleteJob} />
-      ) : dataset ? (
-        <DatasetTasks dataset={dataset} runs={runs} onChanged={onChanged} onStop={onStop} />
       ) : (
-        <p className="muted">
-          {origin === 'registry'
-            ? 'Harbor downloads these tasks when you run the dataset. Open a run to see them.'
-            : origin === 'path'
-              ? 'This dataset runs from a local folder the app does not scan. Open a run to see its tasks.'
-              : 'Open a run to see this dataset\u2019s tasks.'}
-        </p>
+        <DatasetTasks dataset={dataset} runs={runs} onChanged={onChanged} onStop={onStop} />
       )}
     </div>
   );
