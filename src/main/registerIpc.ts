@@ -1,5 +1,3 @@
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import { dialog, ipcMain, shell } from 'electron';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
@@ -28,8 +26,6 @@ import { fetchDatasetVersions } from './registry/fetchDatasetVersions';
 import { listRegistryDatasets } from './registry/listRegistryDatasets';
 import { HarborRunner } from './runner/HarborRunner';
 import { SettingsStore } from './settings';
-
-const execFileAsync = promisify(execFile);
 
 export function registerIpc({
   settings,
@@ -174,11 +170,8 @@ export function registerIpc({
   ipcMain.handle('ephemeral:update', async (_event, patch: Partial<EphemeralState>) => ephemeral.update(patch));
   ipcMain.handle('settings:open', async () => {
     await settings.update({});
-    const file = settingsPath();
-    if (process.platform === 'darwin') {
-      await execFileAsync('open', ['-a', 'Grok Build', file]);
-    } else {
-      await shell.openPath(file);
-    }
+    // Resolves to a message instead of rejecting, such as when no app opens .json files.
+    const problem = await shell.openPath(settingsPath());
+    if (problem) await dialog.showMessageBox({ type: 'error', message: 'Could not open the settings file', detail: problem });
   });
 }
