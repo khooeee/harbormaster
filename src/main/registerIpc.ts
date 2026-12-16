@@ -1,5 +1,3 @@
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import { dialog, ipcMain, shell } from 'electron';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
@@ -22,14 +20,12 @@ import { deleteJobDirs, planJobDeletes } from './harbor/deleteJobs';
 import { listJobs } from './harbor/discoverJobs';
 import { readJobDetail } from './harbor/readJobDetail';
 import { readTrialDetail } from './harbor/readTrialDetail';
-import { datasetsRoot, repoRoot, samplesRoot, settingsPath } from './paths';
+import { dataRoot, datasetsRoot, settingsPath } from './paths';
 import { EphemeralStore } from './ephemeral';
 import { fetchDatasetVersions } from './registry/fetchDatasetVersions';
 import { listRegistryDatasets } from './registry/listRegistryDatasets';
 import { HarborRunner } from './runner/HarborRunner';
 import { SettingsStore } from './settings';
-
-const execFileAsync = promisify(execFile);
 
 export function registerIpc({
   settings,
@@ -151,34 +147,31 @@ export function registerIpc({
 
   ipcMain.handle('datasets:init', async (_event, request: InitRequest) => {
     await mkdir(path.dirname(request.location), { recursive: true });
-    return runHarborCli(harborInitArgs(request), repoRoot());
+    return runHarborCli(harborInitArgs(request), dataRoot());
   });
   ipcMain.handle('datasets:addTasks', async (_event, datasetDir: string, pickedPaths: string[]) => {
     const taskPaths = await expandAddPaths(pickedPaths);
     if (taskPaths.length === 0) {
       return { ok: false, exitCode: null, stdout: '', stderr: 'No task or dataset directories found in the selection.' };
     }
-    return runHarborCli(harborAddArgs(datasetDir, taskPaths), repoRoot());
+    return runHarborCli(harborAddArgs(datasetDir, taskPaths), dataRoot());
   });
   ipcMain.handle('datasets:removeTask', async (_event, datasetDir: string, taskRef: string) =>
-    runHarborCli(harborRemoveArgs(datasetDir, taskRef), repoRoot()));
+    runHarborCli(harborRemoveArgs(datasetDir, taskRef), dataRoot()));
   ipcMain.handle('datasets:sync', async (_event, datasetDir: string, upgrade: boolean) =>
-    runHarborCli(harborSyncArgs(datasetDir, upgrade), repoRoot()));
+    runHarborCli(harborSyncArgs(datasetDir, upgrade), dataRoot()));
   ipcMain.handle('datasets:check', async (_event, taskPath: string) =>
     runner.execCli(harborCheckArgs(taskPath), taskPath));
 
   ipcMain.handle('settings:get', () => settings.get());
-  ipcMain.handle('paths:get', () => ({ repoRoot: repoRoot(), samplesRoot: samplesRoot(), datasetsRoot: datasetsRoot() }));
+  ipcMain.handle('paths:get', () => ({ dataRoot: dataRoot(), datasetsRoot: datasetsRoot() }));
   ipcMain.handle('settings:update', async (_event, patch: Partial<AppSettings>) => settings.update(patch));
   ipcMain.handle('ephemeral:get', () => ephemeral.get());
   ipcMain.handle('ephemeral:update', async (_event, patch: Partial<EphemeralState>) => ephemeral.update(patch));
   ipcMain.handle('settings:open', async () => {
     await settings.update({});
-    const file = settingsPath();
-    if (process.platform === 'darwin') {
-      await execFileAsync('open', ['-a', 'Grok Build', file]);
-    } else {
-      await shell.openPath(file);
-    }
+    // Resolves to a message instead of rejecting, such as when no app opens .json files.
+    const problem = await shell.openPath(settingsPath());
+    if (problem) await dialog.showMessageBox({ type: 'error', message: 'Could not open the settings file', detail: problem });
   });
 }

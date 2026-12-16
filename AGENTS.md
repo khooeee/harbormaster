@@ -9,17 +9,25 @@ Electron app for running Harbor benchmarks and inspecting saved job results.
 - `npm run package` — Electron Forge package build.
 - `npm run check` — all of the above.
 
+## Releases
+
+- `.github/workflows/release.yml` — builds the DMG and deb on a `v*` tag and publishes them. A manual run builds without publishing.
+- `forge.config.ts`, `scripts/ad-hoc-sign-app.mjs` — packaging, Mac signing, and the ad-hoc signature for local builds.
+- `.agents/skills/bump-patch/` — how to release a patch.
+
 ## Code map
 
-- `samples/` — runnable Harbor benchmark definitions. `jobs/` folders inside are gitignored.
-- `datasets/` — gitignored local folder for new datasets and Harbor job output; the app monitors it for saved runs.
+- `samples/` — runnable Harbor benchmark definitions, shipped with the app and copied into `~/skipper/datasets` when that folder does not exist yet. `jobs/` folders inside are gitignored.
+- `~/skipper/datasets/` — all datasets and their Harbor job output, outside the repo; the app monitors it for saved runs. `SKIPPER_DATA_ROOT` replaces `~/skipper`. A `datasets/` folder in the repo is gitignored.
 - `assets/` — app icon: `icon.svg` is the source, `icon.png` is the dev Dock icon, `icon.icns` is the packaged icon. The SVG uses lighting filters, so render it with Chromium.
 - `src/main.ts`, `src/main/createWindow.ts`, `src/main/registerIpc.ts`, `src/main/applyDevDockIcon.ts`, `src/main/showTooltipsImmediately.ts` — Electron entry, window, IPC handlers, dev Dock icon, and instant native tooltips.
 - `src/main/harbor/` — Harbor job discovery and parsers for `config.json`, `result.json`, `lock.json`, trial results, trajectories, and log tails. `deleteJobs.ts` guards and removes job folders.
 - `src/main/runner/` — `harbor` CLI resolution and `harbor run` / `harbor jobs resume` / ad-hoc CLI process management.
-- `src/main/datasets/` — dataset and task discovery under `samples/` and `datasets/` (task.toml/dataset.toml scanning), short-lived `harbor` CLI commands (init/add/remove/sync), and dataset folder deletion (`deleteDataset.ts`, `datasets/` only).
+- `src/main/datasets/` — dataset and task discovery under `datasets/` (task.toml/dataset.toml scanning), short-lived `harbor` CLI commands (init/add/remove/sync), and dataset folder deletion (`deleteDataset.ts`, `datasets/` only).
 - `src/main/registry/` — public dataset list from Harbor Hub (cached), and a dataset's versions from the Hub or the legacy registry.
-- `src/main/settings.ts`, `src/main/ephemeral.ts`, `src/main/paths.ts` — persisted app settings, ephemeral UI state (`ephemeral.json`), and repo/dataset paths.
+- `src/main/settings.ts`, `src/main/ephemeral.ts`, `src/main/paths.ts` — persisted app settings, ephemeral UI state (`ephemeral.json`), and the data folder paths.
+- `src/main/prepareDataFolder.ts` — starts `~/skipper/datasets` with a copy of the samples on first launch.
+- `src/main/shellEnv/` — the user's login shell environment, which every `harbor` command runs with so it finds Docker and API keys when the app starts from the Dock.
 - `src/shared/` — IPC API types, Harbor result types, run request/state types, and pure helpers used by main, renderer, and tests.
 - `src/preload.ts` — typed `window.harbor` bridge.
 - `src/shared/groupByDataset.ts`, `src/shared/datasetKey.ts` — which dataset each saved job and live run belongs to.

@@ -6,7 +6,7 @@ import type { RunState } from './runState';
 export interface DatasetGroup {
   key: string;
   name: string;
-  /** Null when there are saved runs but no scanned local task files, as with registry datasets or folders outside `samples/` and `datasets/`. */
+  /** Null when there are saved runs but no scanned local task files, as with registry datasets or folders outside `datasets/`. */
   dataset: DatasetSummary | null;
   /** Saved runs, newest first. */
   jobs: JobSummary[];

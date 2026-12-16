@@ -1,18 +1,13 @@
 import path from 'node:path';
 import { app } from 'electron';
 
-export function repoRoot(): string {
-  const override = process.env.SKIPPER_REPO_ROOT;
-  if (override) return override;
-  return path.resolve(__dirname, '..', '..');
-}
-
-export function samplesRoot(): string {
-  return path.join(repoRoot(), 'samples');
+/** The folder that holds `datasets/`, shared by the installed app and `npm start`. */
+export function dataRoot(): string {
+  return process.env.SKIPPER_DATA_ROOT || path.join(app.getPath('home'), 'skipper');
 }
 
 export function datasetsRoot(): string {
-  return path.join(repoRoot(), 'datasets');
+  return path.join(dataRoot(), 'datasets');
 }
 
 export function settingsPath(): string {

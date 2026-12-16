@@ -12,9 +12,10 @@ function executable(file: string): boolean {
   }
 }
 
-export function findHarbor(): string {
+/** Finds the `harbor` CLI, searching the `PATH` and `HARBOR_BIN` in `env`. */
+export function findHarbor(env: NodeJS.ProcessEnv): string {
   const candidates = [
-    process.env.HARBOR_BIN,
+    env.HARBOR_BIN,
     path.join(os.homedir(), '.local', 'bin', 'harbor'),
     '/opt/homebrew/bin/harbor',
     '/usr/local/bin/harbor',
@@ -24,7 +25,7 @@ export function findHarbor(): string {
     if (executable(candidate)) return candidate;
   }
 
-  const which = spawnSync('which', ['harbor'], { encoding: 'utf8' });
+  const which = spawnSync('which', ['harbor'], { encoding: 'utf8', env });
   const found = which.stdout?.trim().split('\n')[0];
   if (found && existsSync(found)) return found;
 

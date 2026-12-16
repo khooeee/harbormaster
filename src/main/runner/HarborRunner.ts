@@ -12,6 +12,7 @@ import { requestSource } from '../../shared/requestSource';
 import type { RunRequest } from '../../shared/runRequest';
 import type { RunState } from '../../shared/runState';
 import { tailText } from '../../shared/tailText';
+import { shellEnv } from '../shellEnv/shellEnv';
 import { findHarbor } from './findHarbor';
 
 interface ActiveRun {
@@ -32,26 +33,28 @@ export class HarborRunner {
   }
 
   async startRun(request: RunRequest): Promise<RunState> {
-    const harbor = findHarbor();
+    const base = await shellEnv.get();
+    const harbor = findHarbor(base);
     // Named here so the run can be matched to its job before Harbor saves it.
     const jobName = harborJobName(new Date());
     const args = harborRunArgs(request, jobName);
-    const env = harborRunEnv(request, process.env);
+    const env = harborRunEnv(request, base);
     await mkdir(request.jobsDir, { recursive: true });
     return this.launch('run', harbor, args, request.jobsDir, env, path.join(request.jobsDir, jobName), request.jobsDir, requestSource(request));
   }
 
   async resumeJob(jobPath: string): Promise<RunState> {
-    const harbor = findHarbor();
+    const env = { ...(await shellEnv.get()) };
+    const harbor = findHarbor(env);
     const args = harborResumeArgs(jobPath);
-    const env = { ...process.env };
     env.OPENAI_API_KEY = env.OPENAI_API_KEY || 'dummy';
     return this.launch('resume', harbor, args, jobPath, env, jobPath, path.dirname(jobPath));
   }
 
-  execCli(args: string[], cwd: string): RunState {
-    const harbor = findHarbor();
-    return this.launch('cli', harbor, args, cwd, { ...process.env }, null, null);
+  async execCli(args: string[], cwd: string): Promise<RunState> {
+    const env = await shellEnv.get();
+    const harbor = findHarbor(env);
+    return this.launch('cli', harbor, args, cwd, env, null, null);
   }
 
   stop(id: string): void {
