@@ -8,12 +8,23 @@ import { HarborRunner } from './main/runner/HarborRunner';
 import { SettingsStore } from './main/settings';
 import { shellEnv } from './main/shellEnv/shellEnv';
 import { showTooltipsImmediately } from './main/showTooltipsImmediately';
+import { confirmQuit } from './main/training/confirmQuit';
+import { ModelServer } from './main/training/ModelServer';
+import { registerTrainingIpc } from './main/training/registerTrainingIpc';
+import { TrainingRunner } from './main/training/TrainingRunner';
+import { TrainingStore } from './main/training/TrainingStore';
 
 app.setName('Skipper');
 
 const settings = new SettingsStore();
 const ephemeral = new EphemeralStore();
 const runner = new HarborRunner();
+const trainings = new TrainingStore();
+const notifyTrainingChanged = () => {
+  for (const window of BrowserWindow.getAllWindows()) window.webContents.send('training:changed', {});
+};
+const trainer = new TrainingRunner(trainings, notifyTrainingChanged);
+const modelServer = new ModelServer(trainings, notifyTrainingChanged);
 let mainWindow: BrowserWindow | null = null;
 
 if (!app.requestSingleInstanceLock()) {
@@ -31,6 +42,7 @@ if (!app.requestSingleInstanceLock()) {
     showTooltipsImmediately();
     prepareDataFolder();
     registerIpc({ settings, ephemeral, runner });
+    registerTrainingIpc({ store: trainings, trainer, modelServer, runner, notifyChanged: notifyTrainingChanged });
     mainWindow = createWindow();
     mainWindow.on('closed', () => {
       mainWindow = null;
@@ -38,6 +50,15 @@ if (!app.requestSingleInstanceLock()) {
   });
 
   app.on('window-all-closed', () => app.quit());
+
+  app.on('before-quit', (event) => {
+    if (trainer.isRunning() && !confirmQuit()) {
+      event.preventDefault();
+      return;
+    }
+    trainer.shutdown();
+    modelServer.stop();
+  });
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {

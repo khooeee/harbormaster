@@ -9,6 +9,7 @@ const base: RunRequest = {
   dataset: 'humanevalfix@1.0',
   path: '',
   taskLimit: 20,
+  attempts: 1,
   concurrency: 2,
   agent: 'terminus-2',
   model: 'openai/qwen4-35b',
@@ -38,6 +39,17 @@ test('builds path run args and omits empty model_info', () => {
   assert.ok(!args.includes('-d'));
   assert.ok(!args.some((arg) => arg.startsWith('model_info=')));
   assert.ok(!args.includes('-l'));
+});
+
+test('asks for several attempts only when there are several', () => {
+  assert.ok(!harborRunArgs(base, 'job').includes('-k'));
+  const args = harborRunArgs({ ...base, attempts: 4 }, 'job');
+  assert.equal(args[args.indexOf('-k') + 1], '4');
+});
+
+test('saves exact conversations only for the agent that can train a model', () => {
+  assert.ok(harborRunArgs(base, 'job').includes('store_all_messages=true'));
+  assert.ok(!harborRunArgs({ ...base, agent: 'codex' }, 'job').includes('store_all_messages=true'));
 });
 
 test('names jobs the way Harbor does', () => {

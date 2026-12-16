@@ -3,6 +3,7 @@ import type { AppPaths } from '../../../shared/appPaths';
 import type { DatasetGroup } from '../../../shared/datasetGroup';
 import { datasetSlug } from '../../../shared/datasetSlug';
 import { defaultRunTarget } from '../../../shared/defaultRunTarget';
+import type { RunPreset } from '../../../shared/runPreset';
 import type { RunRequest } from '../../../shared/runRequest';
 import { FilterSelect } from './FilterSelect';
 import { RunTargetFields } from './RunTargetFields';
@@ -13,10 +14,13 @@ const AGENT_OPTIONS = HARBOR_AGENTS.map((name) => ({ value: name, label: name })
 
 export function RunPanel({
   group,
+  preset,
   onStart,
 }: {
   /** The dataset to run, or null to choose one in the form. */
   group: DatasetGroup | null;
+  /** Model settings to start with instead of the usual ones. */
+  preset?: RunPreset;
   onStart: (request: RunRequest) => Promise<void>;
 }) {
   const [paths, setPaths] = useState<AppPaths | null>(null);
@@ -25,12 +29,13 @@ export function RunPanel({
   const [fixed] = useState(group != null && Boolean(target.dataset || target.path));
   const { mode, dataset, path: taskPath } = target;
   const [taskLimit, setTaskLimit] = useState('20');
+  const [attempts, setAttempts] = useState('1');
   const [concurrency, setConcurrency] = useState('2');
-  const [agent, setAgent] = useState('terminus-2');
-  const [model, setModel] = useState('openai/qwen4-35b');
-  const [apiBase, setApiBase] = useState('http://localhost:9931/v1');
+  const [agent, setAgent] = useState(preset?.agent ?? 'terminus-2');
+  const [model, setModel] = useState(preset?.model ?? 'openai/qwen4-35b');
+  const [apiBase, setApiBase] = useState(preset?.apiBase ?? 'http://localhost:9931/v1');
   const [apiKey, setApiKey] = useState('dummy');
-  const [modelInfo, setModelInfo] = useState(MODEL_INFO);
+  const [modelInfo, setModelInfo] = useState(preset?.modelInfo ?? MODEL_INFO);
   const [dockerPlatform, setDockerPlatform] = useState(true);
   const [jobsDir, setJobsDir] = useState('');
   const [jobsDirTouched, setJobsDirTouched] = useState(false);
@@ -91,6 +96,7 @@ export function RunPanel({
       dataset: mode === 'dataset' ? dataset.trim() : '',
       path: mode === 'path' ? taskPath.trim() : '',
       taskLimit: taskLimit.trim() ? Number.parseInt(taskLimit, 10) : null,
+      attempts: Math.max(1, Number.parseInt(attempts, 10) || 1),
       concurrency: Number.parseInt(concurrency, 10) || 1,
       agent,
       model,
@@ -119,6 +125,7 @@ export function RunPanel({
         <RunTargetFields target={target} fixed={fixed} onChange={setTarget} />
         <div className="field-row">
           <label>Max tasks (blank = all)<input value={taskLimit} onChange={(event) => setTaskLimit(event.target.value)} placeholder="all" /></label>
+          <label title="More attempts give a steadier score, and more examples to train a model on.">Attempts per task<input value={attempts} onChange={(event) => setAttempts(event.target.value)} /></label>
           <label>Concurrency<input value={concurrency} onChange={(event) => setConcurrency(event.target.value)} /></label>
           <FilterSelect label="Agent" filterLabel="Filter agents" options={AGENT_OPTIONS} value={agent} onChange={setAgent} />
           <label>Model<input value={model} onChange={(event) => setModel(event.target.value)} /></label>

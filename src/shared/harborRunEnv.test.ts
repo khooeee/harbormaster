@@ -8,6 +8,7 @@ const request: RunRequest = {
   dataset: 'humanevalfix@1.0',
   path: '',
   taskLimit: null,
+  attempts: 1,
   concurrency: 1,
   agent: 'terminus-2',
   model: 'openai/qwen4-35b',

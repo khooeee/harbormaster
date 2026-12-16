@@ -2,6 +2,7 @@ import { contextBridge, ipcRenderer } from 'electron';
 import type { HarborApi } from './shared/harborApi';
 import type { HarborEvents } from './shared/harborEvents';
 import type { Theme } from './shared/settings';
+import type { TrainingApi } from './shared/trainingApi';
 
 const theme = ipcRenderer.sendSync('settings:theme') as Theme;
 const applyTheme = () => {
@@ -48,4 +49,20 @@ const api: HarborApi = {
   onJobsChanged: (cb) => subscribe('jobs:changed', () => cb()),
 };
 
+const training: TrainingApi = {
+  list: () => ipcRenderer.invoke('training:list'),
+  get: (id) => ipcRenderer.invoke('training:get', id),
+  problem: () => ipcRenderer.invoke('training:problem'),
+  otherServerRunning: () => ipcRenderer.invoke('training:otherServerRunning'),
+  readRuns: (jobPaths, maxTokens) => ipcRenderer.invoke('training:readRuns', jobPaths, maxTokens),
+  start: (request) => ipcRenderer.invoke('training:start', request),
+  stop: (id) => ipcRenderer.invoke('training:stop', id),
+  remove: (id) => ipcRenderer.invoke('training:remove', id),
+  serve: (id, variant) => ipcRenderer.invoke('training:serve', id, variant),
+  served: () => ipcRenderer.invoke('training:served'),
+  stopServing: () => ipcRenderer.invoke('training:stopServing'),
+  onChanged: (cb) => subscribe('training:changed', () => cb()),
+};
+
 contextBridge.exposeInMainWorld('harbor', api);
+contextBridge.exposeInMainWorld('training', training);

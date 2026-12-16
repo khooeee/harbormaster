@@ -11,6 +11,8 @@
   --fail: #ff6b6b;
   --warn: #ffb454;
   --info: #58a6ff;
+  --series-1: #338ced;
+  --series-2: #e76624;
 }
 
 :root[data-theme='light'] {
@@ -26,6 +28,8 @@
   --fail: #d64545;
   --warn: #b97a1e;
   --info: #2f6fd0;
+  --series-1: #257de0;
+  --series-2: #f47230;
 }
 
 * { box-sizing: border-box; }
@@ -69,6 +73,7 @@ pre {
 }
 .muted { color: var(--muted); }
 .error { color: var(--fail); }
+.warning { color: var(--warn); }
 
 .app { display: grid; height: 100%; }
 .sidebar { background: var(--panel); display: flex; flex-direction: column; min-height: 0; min-width: 0; }
@@ -134,6 +139,13 @@ body.resizing { cursor: col-resize; user-select: none; }
 .tree-row .spinner { margin-right: 2px; }
 .tree-row .dot { margin-right: 4px; }
 @keyframes spin { to { transform: rotate(360deg); } }
+.training-list { flex: none; max-height: 40%; display: flex; flex-direction: column; border-top: 1px solid var(--border); padding: 10px 8px; gap: 6px; }
+.training-list .sidebar-title { padding: 0 6px; }
+.training-list .sidebar-title button { padding: 4px 10px; }
+.training-list ul { min-height: 0; overflow: auto; }
+.training-list li.muted { padding: 0 6px; }
+.training-list .tree-job { padding-left: 10px; background: transparent; border-color: transparent; }
+.training-list .tree-job:hover, .training-list .tree-job.selected { background: var(--panel-2); }
 
 .main { min-width: 0; min-height: 0; overflow: auto; }
 .empty { height: 100%; display: grid; place-items: center; color: var(--muted); }
@@ -145,6 +157,7 @@ body.resizing { cursor: col-resize; user-select: none; }
 .status-cancelled { color: var(--info); border-color: var(--info); }
 .status-running { color: var(--accent); border-color: var(--accent); }
 .status-pending { color: var(--muted); }
+.badge.status-stopped, .dot.status-stopped { color: var(--warn); border-color: var(--warn); }
 
 .job-detail { padding: 18px; display: grid; gap: 14px; align-content: start; }
 .job-header { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
@@ -260,3 +273,32 @@ label.checkbox input { width: auto; }
 .cli-result.error { border-color: var(--fail); }
 .cli-result header { display: flex; justify-content: space-between; align-items: center; }
 .cli-result pre { margin: 0; font-size: 12px; white-space: pre-wrap; word-break: break-word; max-height: 300px; overflow: auto; }
+
+.form-intro, .run-form .warning, .run-form .error { margin: 0; }
+.training-runs { max-height: 380px; overflow: auto; }
+.training-runs th { position: sticky; top: 0; background: var(--panel); }
+.training-runs input { width: auto; }
+.loss-chart { margin: 0; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: grid; gap: 8px; }
+.loss-chart figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.loss-chart summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+.loss-legend { display: flex; gap: 14px; margin-left: auto; font-size: 12px; }
+.line-key { display: inline-block; width: 14px; height: 2px; margin-right: 6px; vertical-align: middle; background: var(--series); }
+.series-train { --series: var(--series-1); }
+.series-held-back { --series: var(--series-2); }
+.loss-plot { position: relative; height: 220px; }
+.loss-plot svg { display: block; }
+.loss-plot text { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.loss-plot .grid { stroke: var(--border); }
+.loss-plot .crosshair { stroke: var(--muted); }
+.loss-plot polyline { fill: none; stroke: var(--series); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.loss-plot circle { fill: var(--series); stroke: var(--panel); stroke-width: 2; }
+.loss-tooltip { position: absolute; top: 8px; display: grid; gap: 2px; padding: 8px; font-size: 12px; pointer-events: none; background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; }
+.loss-table { max-height: 260px; overflow: auto; font-variant-numeric: tabular-nums; }
+.loss-table tbody tr, .test-results tbody tr { cursor: default; }
+.test-model { display: grid; gap: 10px; }
+.test-model h3, .test-model p { margin: 0; }
+.test-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.test-controls label { min-width: 220px; }
+.serving { display: flex; align-items: center; gap: 10px; }
+button.link { padding: 0; border: 0; background: transparent; color: var(--accent); }
+button.link:hover { text-decoration: underline; }

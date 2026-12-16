@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { DatasetGroup } from '../../../shared/datasetGroup';
 import type { AppSettings } from '../../../shared/settings';
 import type { View } from '../../view';
@@ -20,6 +21,7 @@ export function DatasetSidebar({
   onToggleTheme,
   onDeleteJobs,
   onDeleteDataset,
+  children,
 }: {
   groups: DatasetGroup[];
   loaded: boolean;
@@ -36,6 +38,8 @@ export function DatasetSidebar({
   onToggleTheme: () => void;
   onDeleteJobs: (jobPaths: string[], label: string) => void;
   onDeleteDataset: (dir: string, label: string) => void;
+  /** Shown under the datasets. */
+  children?: ReactNode;
 }) {
   return (
     <aside className="sidebar">
@@ -81,6 +85,7 @@ export function DatasetSidebar({
           />
         ))}
       </ul>
+      {children}
     </aside>
   );
 }
