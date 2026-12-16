@@ -1,13 +1,9 @@
 import path from 'node:path';
 import { app } from 'electron';
 
-/** The folder that holds `samples/` and `datasets/`, shared by the installed app and `npm start`. */
+/** The folder that holds `datasets/`, shared by the installed app and `npm start`. */
 export function dataRoot(): string {
   return process.env.SKIPPER_DATA_ROOT || path.join(app.getPath('home'), 'skipper');
-}
-
-export function samplesRoot(): string {
-  return path.join(dataRoot(), 'samples');
 }
 
 export function datasetsRoot(): string {

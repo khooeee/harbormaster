@@ -1,7 +1,7 @@
 import { readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import type { JobSummary } from '../../shared/jobSummary';
-import { datasetsRoot, samplesRoot } from '../paths';
+import { datasetsRoot } from '../paths';
 import { summarizeJobDir } from './summarizeJob';
 
 async function isDir(path: string): Promise<boolean> {
@@ -58,8 +58,7 @@ async function jobDirsIn(jobsDir: string): Promise<string[]> {
 }
 
 export async function candidateJobsDirs(extraDirs: string[]): Promise<string[]> {
-  const roots = await Promise.all([nestedJobsDirs(samplesRoot()), nestedJobsDirs(datasetsRoot())]);
-  const dirs = [...new Set(roots.flat())];
+  const dirs = await nestedJobsDirs(datasetsRoot());
   for (const extra of extraDirs) {
     const normalized = await normalizeJobsDir(extra);
     if (normalized && (await isDir(normalized)) && !dirs.includes(normalized)) dirs.push(normalized);

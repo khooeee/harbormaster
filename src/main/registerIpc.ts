@@ -22,7 +22,7 @@ import { deleteJobDirs, planJobDeletes } from './harbor/deleteJobs';
 import { listJobs } from './harbor/discoverJobs';
 import { readJobDetail } from './harbor/readJobDetail';
 import { readTrialDetail } from './harbor/readTrialDetail';
-import { dataRoot, datasetsRoot, samplesRoot, settingsPath } from './paths';
+import { dataRoot, datasetsRoot, settingsPath } from './paths';
 import { EphemeralStore } from './ephemeral';
 import { fetchDatasetVersions } from './registry/fetchDatasetVersions';
 import { listRegistryDatasets } from './registry/listRegistryDatasets';
@@ -168,7 +168,7 @@ export function registerIpc({
     runner.execCli(harborCheckArgs(taskPath), taskPath));
 
   ipcMain.handle('settings:get', () => settings.get());
-  ipcMain.handle('paths:get', () => ({ dataRoot: dataRoot(), samplesRoot: samplesRoot(), datasetsRoot: datasetsRoot() }));
+  ipcMain.handle('paths:get', () => ({ dataRoot: dataRoot(), datasetsRoot: datasetsRoot() }));
   ipcMain.handle('settings:update', async (_event, patch: Partial<AppSettings>) => settings.update(patch));
   ipcMain.handle('ephemeral:get', () => ephemeral.get());
   ipcMain.handle('ephemeral:update', async (_event, patch: Partial<EphemeralState>) => ephemeral.update(patch));

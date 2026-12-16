@@ -5,7 +5,7 @@ const config: ForgeConfig = {
   packagerConfig: {
     name: 'Skipper',
     icon: './assets/icon',
-    // The app copies these into `~/skipper` on launch.
+    // The app starts `~/skipper/datasets` with a copy of these.
     extraResource: ['./samples'],
   },
   plugins: [
