@@ -1,9 +1,19 @@
+import { readFileSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { AppSettings } from '../shared/settings';
+import type { AppSettings, Theme } from '../shared/settings';
 import { settingsPath } from './paths';
 
 const DEFAULT_SETTINGS: AppSettings = { jobDirs: [], theme: 'dark' };
+
+export function readThemeSync(): Theme {
+  try {
+    const parsed = JSON.parse(readFileSync(settingsPath(), 'utf8')) as Partial<AppSettings>;
+    return parsed.theme === 'light' ? 'light' : 'dark';
+  } catch {
+    return 'dark';
+  }
+}
 
 export class SettingsStore {
   private settings: AppSettings = DEFAULT_SETTINGS;

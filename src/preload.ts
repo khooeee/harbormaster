@@ -1,6 +1,14 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import type { HarborApi } from './shared/harborApi';
 import type { HarborEvents } from './shared/harborEvents';
+import type { Theme } from './shared/settings';
+
+const theme = ipcRenderer.sendSync('settings:theme') as Theme;
+const applyTheme = () => {
+  document.documentElement.dataset.theme = theme;
+};
+if (document.documentElement) applyTheme();
+else document.addEventListener('DOMContentLoaded', applyTheme);
 
 function subscribe<K extends keyof HarborEvents>(channel: K, cb: (payload: HarborEvents[K]) => void): () => void {
   const listener = (_event: Electron.IpcRendererEvent, payload: HarborEvents[K]) => cb(payload);

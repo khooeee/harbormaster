@@ -7,7 +7,10 @@ import type { AppPaths } from '../shared/appPaths';
 
 /** Settings, datasets, saved jobs, and live runs, kept in sync with the main process. */
 export function useHarborData() {
-  const [settings, setSettings] = useState<AppSettings>({ jobDirs: [], theme: 'dark' });
+  const [settings, setSettings] = useState<AppSettings>(() => ({
+    jobDirs: [],
+    theme: document.documentElement.dataset.theme === 'light' ? 'light' : 'dark',
+  }));
   const [datasets, setDatasets] = useState<DatasetSummary[]>([]);
   const [jobs, setJobs] = useState<JobSummary[]>([]);
   const [runs, setRuns] = useState<RunState[]>([]);
