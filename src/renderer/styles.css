@@ -78,8 +78,7 @@ pre {
 .app { display: grid; height: 100%; }
 .sidebar { background: var(--panel); display: flex; flex-direction: column; min-height: 0; min-width: 0; }
 .resizer { cursor: col-resize; border-left: 1px solid var(--border); }
-.resizer:hover, body.resizing .resizer { border-left-color: var(--accent); }
-.resizer.plain:hover, body.resizing .resizer.plain { border-left-color: var(--border); }
+.resizer:hover, body.resizing .resizer { border-left-color: var(--accent); background: var(--panel-2); }
 body.resizing { cursor: col-resize; user-select: none; }
 .sidebar-header { padding: 14px; border-bottom: 1px solid var(--border); display: grid; gap: 8px; }
 .sidebar-header p { margin: 0; }
