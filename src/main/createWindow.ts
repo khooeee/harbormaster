@@ -1,5 +1,6 @@
 import { BrowserWindow } from 'electron';
 import path from 'node:path';
+import { readThemeSync } from './settings';
 
 export function createWindow(): BrowserWindow {
   const window = new BrowserWindow({
@@ -8,7 +9,7 @@ export function createWindow(): BrowserWindow {
     minWidth: 900,
     minHeight: 600,
     title: 'Skipper',
-    backgroundColor: '#0f1115',
+    backgroundColor: readThemeSync() === 'light' ? '#f4f6f9' : '#0f1115',
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,

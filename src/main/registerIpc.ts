@@ -25,7 +25,7 @@ import { EphemeralStore } from './ephemeral';
 import { fetchDatasetVersions } from './registry/fetchDatasetVersions';
 import { listRegistryDatasets } from './registry/listRegistryDatasets';
 import { HarborRunner } from './runner/HarborRunner';
-import { SettingsStore } from './settings';
+import { readThemeSync, SettingsStore } from './settings';
 
 export function registerIpc({
   settings,
@@ -163,6 +163,9 @@ export function registerIpc({
   ipcMain.handle('datasets:check', async (_event, taskPath: string) =>
     runner.execCli(harborCheckArgs(taskPath), taskPath));
 
+  ipcMain.on('settings:theme', (event) => {
+    event.returnValue = readThemeSync();
+  });
   ipcMain.handle('settings:get', () => settings.get());
   ipcMain.handle('paths:get', () => ({ dataRoot: dataRoot(), datasetsRoot: datasetsRoot() }));
   ipcMain.handle('settings:update', async (_event, patch: Partial<AppSettings>) => settings.update(patch));
