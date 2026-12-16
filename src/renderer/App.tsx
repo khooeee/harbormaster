@@ -10,12 +10,12 @@ import { NewDatasetPage } from './features/dataset/NewDatasetPage';
 import { JobDetailView } from './features/job/JobDetailView';
 import { RunPanel } from './features/run/RunPanel';
 import { DatasetSidebar } from './features/sidebar/DatasetSidebar';
+import { RunsColumn } from './features/sidebar/RunsColumn';
 import { TrainingList } from './features/sidebar/TrainingList';
 import { NewTrainingPage } from './features/training/NewTrainingPage';
 import { TrainingPage } from './features/training/TrainingPage';
 import { PanelResizer } from './PanelResizer';
 import { SIDEBAR_DEFAULT_WIDTH } from '../shared/sidebarWidth';
-import { useExpandedDatasets } from './useExpandedDatasets';
 import { useHarborData } from './useHarborData';
 import { useJobDetail } from './useJobDetail';
 import { useSidebarWidth } from './useSidebarWidth';
@@ -26,7 +26,7 @@ export function App() {
   const { settings, datasets, jobs, runs, paths, loaded, refreshKey, refresh, toggleTheme } = useHarborData();
   const groups = useMemo(() => groupByDataset(datasets, jobs, runs), [datasets, jobs, runs]);
   const { trainings, served, changes } = useTrainings();
-  const { isExpanded, setExpanded } = useExpandedDatasets(groups);
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [sidebarWidth, setSidebarWidth] = useSidebarWidth();
   const [chosenView, setView] = useState<View | null>(null);
   const view: View | null = chosenView ?? (groups[0] ? { kind: 'dataset', key: groups[0].key, tab: 'runs' } : null);
@@ -38,13 +38,22 @@ export function App() {
       ? groups.find((candidate) => candidate.key === view.key)
       : undefined;
 
-  const showDataset = (key: string, tab: DatasetTab = 'runs') => setView({ kind: 'dataset', key, tab });
-  const openDataset = (key: string, tab?: DatasetTab) => {
-    setExpanded(key, true);
-    showDataset(key, tab);
+  const runsGroup = groups.find((candidate) => candidate.key === selectedKey) ?? group ?? groups[0] ?? null;
+
+  const showDataset = (key: string, tab: DatasetTab = 'runs') => {
+    setSelectedKey(key);
+    setView({ kind: 'dataset', key, tab });
   };
-  const openJob = (path: string) => setView({ kind: 'job', path });
-  const openNewRun = (key: string | null, preset?: RunPreset) => setView({ kind: 'new-run', key, preset });
+  const openDataset = showDataset;
+  const openJob = (path: string) => {
+    const owner = groups.find((candidate) => candidate.jobs.some((job) => job.path === path));
+    if (owner) setSelectedKey(owner.key);
+    setView({ kind: 'job', path });
+  };
+  const openNewRun = (key: string | null, preset?: RunPreset) => {
+    if (key) setSelectedKey(key);
+    setView({ kind: 'new-run', key, preset });
+  };
   const openTraining = (id: string) => setView({ kind: 'training', id });
 
   const startRun = async (request: RunRequest) => {
@@ -139,17 +148,14 @@ export function App() {
   };
 
   return (
-    <div className="app" style={{ gridTemplateColumns: `${sidebarWidth}px 7px 1fr` }}>
+    <div className="app" style={{ gridTemplateColumns: `${sidebarWidth}px 7px 300px 1fr` }}>
       <DatasetSidebar
         groups={groups}
         loaded={loaded}
         settings={settings}
-        view={view}
         datasetsRoot={paths?.datasetsRoot ?? null}
-        isExpanded={isExpanded}
-        onSetExpanded={setExpanded}
+        selectedKey={runsGroup?.key ?? null}
         onOpenDataset={showDataset}
-        onOpenJob={openJob}
         onNewRun={(key) => openNewRun(key)}
         onNewDataset={() => setView({ kind: 'new-dataset' })}
         onOpenSettings={() => void window.harbor.openSettings()}
@@ -166,6 +172,14 @@ export function App() {
         />
       </DatasetSidebar>
       <PanelResizer width={sidebarWidth} onResize={setSidebarWidth} defaultWidth={SIDEBAR_DEFAULT_WIDTH} />
+      <RunsColumn
+        group={runsGroup}
+        loaded={loaded}
+        selectedJobPath={view?.kind === 'job' ? view.path : null}
+        onOpenJob={openJob}
+        onDeleteJob={deleteJob}
+        onNewRun={(key) => openNewRun(key)}
+      />
       <main className="main">{renderMain()}</main>
     </div>
   );
