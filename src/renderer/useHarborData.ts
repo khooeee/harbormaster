@@ -33,7 +33,7 @@ export function useHarborData() {
     setPaths(nextPaths);
     setLoaded(true);
     setRefreshKey((key) => key + 1);
-    return { datasets: nextDatasets };
+    return { datasets: nextDatasets, jobs: nextJobs };
   }, []);
 
   useEffect(() => {

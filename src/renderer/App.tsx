@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { datasetKey } from '../shared/datasetKey';
 import { groupByDataset } from '../shared/groupByDataset';
 import type { JobSummary } from '../shared/jobSummary';
@@ -7,6 +7,8 @@ import type { RunPreset } from '../shared/runPreset';
 import type { RunRequest } from '../shared/runRequest';
 import { DatasetPage } from './features/dataset/DatasetPage';
 import { NewDatasetPage } from './features/dataset/NewDatasetPage';
+import { HistoryBar } from './features/history/HistoryBar';
+import { useViewHistory } from './features/history/useViewHistory';
 import { JobDetailView } from './features/job/JobDetailView';
 import { RunPanel } from './features/run/RunPanel';
 import { DatasetSidebar } from './features/sidebar/DatasetSidebar';
@@ -19,15 +21,16 @@ import { useHarborData } from './useHarborData';
 import { useJobDetail } from './useJobDetail';
 import { useSidebarWidth } from './useSidebarWidth';
 import { useTrainings } from './useTrainings';
-import type { DatasetTab, View } from './view';
+import type { DatasetTab } from './view';
 
 export function App() {
   const { settings, datasets, jobs, runs, paths, loaded, refreshKey, refresh, toggleTheme } = useHarborData();
   const groups = useMemo(() => groupByDataset(datasets, jobs, runs), [datasets, jobs, runs]);
   const { trainings, served, changes } = useTrainings();
   const [sidebarWidth, setSidebarWidth] = useSidebarWidth();
-  const [chosenView, setView] = useState<View | null>(null);
-  const view: View | null = chosenView ?? (groups[0] ? { kind: 'dataset', key: groups[0].key, tab: 'runs' } : null);
+  const { view, canGoBack, canGoForward, back, forward, visit, replace, forget } = useViewHistory(
+    groups[0] ? { kind: 'dataset', key: groups[0].key, tab: 'runs' } : null,
+  );
 
   const { detail, error: detailError } = useJobDetail(view?.kind === 'job' ? view.path : null, refreshKey);
   const group = view?.kind === 'job'
@@ -36,10 +39,10 @@ export function App() {
       ? groups.find((candidate) => candidate.key === view.key)
       : undefined;
 
-  const openDataset = (key: string, tab: DatasetTab = 'runs') => setView({ kind: 'dataset', key, tab });
-  const openJob = (path: string) => setView({ kind: 'job', path });
-  const openNewRun = (key: string | null, preset?: RunPreset) => setView({ kind: 'new-run', key, preset });
-  const openTraining = (id: string) => setView({ kind: 'training', id });
+  const openDataset = (key: string, tab: DatasetTab = 'runs') => visit({ kind: 'dataset', key, tab });
+  const openJob = (path: string) => visit({ kind: 'job', path });
+  const openNewRun = (key: string | null, preset?: RunPreset) => visit({ kind: 'new-run', key, preset });
+  const openTraining = (id: string) => visit({ kind: 'training', id });
 
   const startRun = async (request: RunRequest) => {
     const run = await window.harbor.startRun(request);
@@ -55,22 +58,27 @@ export function App() {
   const deleteJobs = (jobPaths: string[], label: string) => {
     void (async () => {
       await window.harbor.deleteJobs(jobPaths, label);
-      await refresh();
-      if (view?.kind === 'job' && jobPaths.includes(view.path)) setView(null);
+      const { jobs: kept } = await refresh();
+      forget((page) => page.kind === 'job' && jobPaths.includes(page.path) && !kept.some((job) => job.path === page.path));
     })().catch(() => {});
   };
   const deleteJob = (job: JobSummary) => deleteJobs([job.path], runLabel(job));
   const deleteDataset = (dir: string, label: string) => {
     void (async () => {
       await window.harbor.deleteDataset(dir, label);
-      await refresh();
-      if (group?.dataset?.path === dir) setView(null);
+      const { datasets: keptDatasets, jobs: keptJobs } = await refresh();
+      if (keptDatasets.some((dataset) => dataset.path === dir)) return;
+      const deletedKey = groups.find((candidate) => candidate.dataset?.path === dir)?.key;
+      forget((page) => {
+        if (page.kind === 'job') return !keptJobs.some((job) => job.path === page.path);
+        return (page.kind === 'dataset' || page.kind === 'new-run') && page.key === deletedKey;
+      });
     })().catch(() => {});
   };
 
   const renderMain = () => {
     if (view?.kind === 'new-dataset') {
-      return <NewDatasetPage onCreated={refresh} onOpen={(key) => openDataset(key, 'tasks')} onClose={() => setView(null)} />;
+      return <NewDatasetPage onCreated={refresh} onOpen={(key) => openDataset(key, 'tasks')} onClose={back} />;
     }
     if (view?.kind === 'new-run') {
       return (
@@ -120,7 +128,7 @@ export function App() {
           group={group}
           runs={runs}
           tab={view.tab}
-          onSelectTab={(tab) => setView({ ...view, tab })}
+          onSelectTab={(tab) => replace({ ...view, tab })}
           onOpenJob={openJob}
           onChanged={refresh}
           onStop={stopRun}
@@ -142,7 +150,7 @@ export function App() {
         selectedKey={group?.key ?? null}
         onOpenDataset={openDataset}
         onNewRun={(key) => openNewRun(key)}
-        onNewDataset={() => setView({ kind: 'new-dataset' })}
+        onNewDataset={() => visit({ kind: 'new-dataset' })}
         onOpenSettings={() => void window.harbor.openSettings()}
         onToggleTheme={toggleTheme}
         onDeleteJobs={deleteJobs}
@@ -152,12 +160,15 @@ export function App() {
           trainings={trainings}
           selectedId={view?.kind === 'training' ? view.id : null}
           onOpen={openTraining}
-          onNew={() => setView({ kind: 'new-training' })}
+          onNew={() => visit({ kind: 'new-training' })}
           onDelete={(id) => void window.training.remove(id)}
         />
       </DatasetSidebar>
       <PanelResizer width={sidebarWidth} onResize={setSidebarWidth} defaultWidth={SIDEBAR_DEFAULT_WIDTH} />
-      <main className="main">{renderMain()}</main>
+      <main className="main">
+        <HistoryBar canGoBack={canGoBack} canGoForward={canGoForward} onBack={back} onForward={forward} />
+        <div className="main-page">{renderMain()}</div>
+      </main>
     </div>
   );
 }
