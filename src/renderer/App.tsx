@@ -151,7 +151,7 @@ export function App() {
   };
 
   return (
-    <div className="app" style={{ gridTemplateColumns: `${sidebarWidth}px 7px ${runsWidth}px 7px 1fr` }}>
+    <div className="app" style={{ gridTemplateColumns: `${sidebarWidth}px 1px ${runsWidth}px 1px 1fr` }}>
       <DatasetSidebar
         groups={groups}
         loaded={loaded}

@@ -77,10 +77,11 @@ pre {
 
 .app { display: grid; height: 100%; }
 .sidebar { background: var(--panel); display: flex; flex-direction: column; min-height: 0; min-width: 0; }
-/* The strip is invisible so the columns sit either side of one line; the line thickens and turns blue on hover. */
-.resizer { cursor: col-resize; position: relative; }
-.resizer::before { content: ''; position: absolute; top: 0; bottom: 0; left: 3px; width: 1px; background: var(--border); }
-.resizer:hover::before, body.resizing .resizer::before { left: 2px; width: 3px; background: var(--accent); }
+/* The line is always 1px; an invisible strip over the columns on either side makes it easy to grab. */
+.resizer { position: relative; z-index: 5; width: 1px; background: var(--border); cursor: col-resize; transition: background-color 120ms ease; }
+.resizer::before { content: ''; position: absolute; inset: 0 -4px; }
+/* During a drag only the dragged line lights up, even if the pointer crosses another one. */
+body:not(.resizing) .resizer:hover, .resizer.dragging { background: var(--muted); }
 body.resizing { cursor: col-resize; user-select: none; }
 .sidebar-header { padding: 14px; border-bottom: 1px solid var(--border); display: grid; gap: 8px; }
 .sidebar-header p { margin: 0; }
@@ -177,9 +178,7 @@ body.resizing { cursor: col-resize; user-select: none; }
 .job-actions { display: flex; gap: 8px; }
 .job-body { display: grid; gap: 14px; }
 .job-body.with-inspector { align-items: start; column-gap: 4px; }
-.job-body .resizer { align-self: stretch; border-left: none; position: relative; }
-.job-body .resizer::before { content: ''; position: absolute; left: 3px; top: 0; bottom: 0; width: 1px; background: var(--border); }
-.job-body .resizer:hover::before, body.resizing .job-body .resizer::before { background: var(--accent); }
+.job-body .resizer { align-self: stretch; justify-self: center; }
 
 .task-table { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
 .filters { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; border-bottom: 1px solid var(--border); }
