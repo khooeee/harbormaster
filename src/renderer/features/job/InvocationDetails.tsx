@@ -1,19 +1,15 @@
-import { useState } from 'react';
+import { CopyButton } from '../../CopyButton';
 
 export function InvocationDetails({ command }: { command: string[] }) {
-  const [copied, setCopied] = useState(false);
-
-  const copy = async () => {
-    await navigator.clipboard.writeText(command.join(' '));
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
-  };
+  const text = command.join(' ');
 
   return (
     <details className="invocation">
       <summary>Command</summary>
-      <pre onClick={copy}>{command.join(' ')}</pre>
-      <p className="muted invocation-hint">{copied ? 'Copied to clipboard' : 'Click command to copy'}</p>
+      <div className="invocation-command">
+        <pre>{text}</pre>
+        <CopyButton text={text} label="Copy command" />
+      </div>
     </details>
   );
 }

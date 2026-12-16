@@ -242,9 +242,13 @@ label.checkbox input { width: auto; }
 .run-card header { display: flex; justify-content: space-between; gap: 10px; }
 .run-command, .run-log { margin: 0; font-size: 12px; }
 .invocation { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; }
-.invocation summary, .invocation pre { cursor: pointer; }
-.invocation pre { margin: 8px 0 0; }
-.invocation-hint { margin: 6px 0 0; font-size: 12px; }
+.invocation summary { cursor: pointer; }
+.invocation-command { position: relative; margin-top: 8px; }
+.invocation-command pre { margin: 0; padding-right: 44px; }
+.invocation-command .copy-button { position: absolute; top: 6px; right: 6px; }
+.copy-button { display: grid; place-items: center; padding: 5px; color: var(--muted); }
+.copy-button:hover { color: var(--accent); }
+.copy-button.copied { color: var(--pass); }
 
 .dataset-page { padding: 18px; display: grid; gap: 14px; align-content: start; }
 .page-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
