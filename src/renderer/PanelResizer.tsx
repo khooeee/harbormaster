@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 export function PanelResizer({
   width,
   onResize,
@@ -9,6 +11,7 @@ export function PanelResizer({
   defaultWidth: number;
   invert?: boolean;
 }) {
+  const [dragging, setDragging] = useState(false);
   const onMouseDown = (event: React.MouseEvent) => {
     event.preventDefault();
     const startX = event.clientX;
@@ -21,14 +24,16 @@ export function PanelResizer({
       window.removeEventListener('mousemove', onMove);
       window.removeEventListener('mouseup', onUp);
       document.body.classList.remove('resizing');
+      setDragging(false);
     };
     document.body.classList.add('resizing');
+    setDragging(true);
     window.addEventListener('mousemove', onMove);
     window.addEventListener('mouseup', onUp);
   };
   return (
     <div
-      className="resizer"
+      className={`resizer ${dragging ? 'dragging' : ''}`}
       role="separator"
       aria-orientation="vertical"
       onMouseDown={onMouseDown}
