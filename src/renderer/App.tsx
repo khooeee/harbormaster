@@ -174,7 +174,7 @@ export function App() {
           onDelete={(id) => void window.training.remove(id)}
         />
       </DatasetSidebar>
-      <PanelResizer plain width={sidebarWidth} onResize={setSidebarWidth} defaultWidth={SIDEBAR_DEFAULT_WIDTH} />
+      <PanelResizer width={sidebarWidth} onResize={setSidebarWidth} defaultWidth={SIDEBAR_DEFAULT_WIDTH} />
       <RunsColumn
         group={runsGroup}
         loaded={loaded}
@@ -183,7 +183,7 @@ export function App() {
         onDeleteJob={deleteJob}
         onNewRun={(key) => openNewRun(key)}
       />
-      <PanelResizer plain width={runsWidth} onResize={setRunsWidth} defaultWidth={RUNS_DEFAULT_WIDTH} />
+      <PanelResizer width={runsWidth} onResize={setRunsWidth} defaultWidth={RUNS_DEFAULT_WIDTH} />
       <main className="main">{renderMain()}</main>
     </div>
   );
