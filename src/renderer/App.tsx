@@ -15,9 +15,11 @@ import { TrainingList } from './features/sidebar/TrainingList';
 import { NewTrainingPage } from './features/training/NewTrainingPage';
 import { TrainingPage } from './features/training/TrainingPage';
 import { PanelResizer } from './PanelResizer';
+import { RUNS_DEFAULT_WIDTH } from '../shared/runsWidth';
 import { SIDEBAR_DEFAULT_WIDTH } from '../shared/sidebarWidth';
 import { useHarborData } from './useHarborData';
 import { useJobDetail } from './useJobDetail';
+import { useRunsWidth } from './useRunsWidth';
 import { useSidebarWidth } from './useSidebarWidth';
 import { useTrainings } from './useTrainings';
 import type { DatasetTab, View } from './view';
@@ -28,6 +30,7 @@ export function App() {
   const { trainings, served, changes } = useTrainings();
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [sidebarWidth, setSidebarWidth] = useSidebarWidth();
+  const [runsWidth, setRunsWidth] = useRunsWidth();
   const [chosenView, setView] = useState<View | null>(null);
   const view: View | null = chosenView ?? (groups[0] ? { kind: 'dataset', key: groups[0].key, tab: 'runs' } : null);
 
@@ -148,7 +151,7 @@ export function App() {
   };
 
   return (
-    <div className="app" style={{ gridTemplateColumns: `${sidebarWidth}px 7px 300px 1fr` }}>
+    <div className="app" style={{ gridTemplateColumns: `${sidebarWidth}px 7px ${runsWidth}px 7px 1fr` }}>
       <DatasetSidebar
         groups={groups}
         loaded={loaded}
@@ -171,7 +174,7 @@ export function App() {
           onDelete={(id) => void window.training.remove(id)}
         />
       </DatasetSidebar>
-      <PanelResizer width={sidebarWidth} onResize={setSidebarWidth} defaultWidth={SIDEBAR_DEFAULT_WIDTH} />
+      <PanelResizer plain width={sidebarWidth} onResize={setSidebarWidth} defaultWidth={SIDEBAR_DEFAULT_WIDTH} />
       <RunsColumn
         group={runsGroup}
         loaded={loaded}
@@ -180,6 +183,7 @@ export function App() {
         onDeleteJob={deleteJob}
         onNewRun={(key) => openNewRun(key)}
       />
+      <PanelResizer plain width={runsWidth} onResize={setRunsWidth} defaultWidth={RUNS_DEFAULT_WIDTH} />
       <main className="main">{renderMain()}</main>
     </div>
   );
