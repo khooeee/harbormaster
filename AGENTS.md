@@ -41,8 +41,8 @@ Electron app for running Harbor benchmarks and inspecting saved job results.
 - `src/renderer/ContextMenu.tsx`, `src/renderer/useContextMenu.ts` — right-click menus on sidebar rows and run tables.
 - `src/renderer/CopyButton.tsx` — copy icon button that shows a check once copied.
 - `src/renderer/useHarborData.ts`, `src/renderer/useJobDetail.ts` — data loaded from the main process.
-- `src/renderer/useSidebarWidth.ts`, `src/renderer/useRunsWidth.ts`, `src/renderer/useInspectorWidth.ts`, `src/renderer/PanelResizer.tsx` — resizable sidebar, runs column, and trial inspector widths, persisted in `ephemeral.json`.
-- `src/renderer/features/sidebar/` — first column of datasets, second column of the selected dataset's runs (`RunsColumn.tsx`), and its menus.
+- `src/renderer/useSidebarWidth.ts`, `src/renderer/useInspectorWidth.ts`, `src/renderer/PanelResizer.tsx` — resizable sidebar and trial inspector widths, persisted in `ephemeral.json`.
+- `src/renderer/features/sidebar/` — the list of datasets, the list of trainings, and their menus. A dataset's runs are on its page, in `features/dataset/DatasetRuns.tsx`.
 - `src/renderer/features/job/` — job header, task table, and trial inspector.
 - `src/renderer/features/trial/` — trajectory, verifier, terminal, and log viewers.
 - `src/renderer/features/run/` — run form, its dataset version picker, and run status cards.

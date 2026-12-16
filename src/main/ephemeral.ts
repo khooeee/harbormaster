@@ -26,7 +26,6 @@ export class EphemeralStore {
       const parsed = JSON.parse(raw) as Partial<EphemeralState>;
       this.state = {
         sidebarWidth: typeof parsed.sidebarWidth === 'number' ? parsed.sidebarWidth : undefined,
-        runsWidth: typeof parsed.runsWidth === 'number' ? parsed.runsWidth : undefined,
         inspectorWidth: typeof parsed.inspectorWidth === 'number' ? parsed.inspectorWidth : undefined,
       };
     } catch {
