@@ -35,13 +35,15 @@ export function JobHeader({
         <span className="muted">{detail.passed} passed · {detail.failed} failed · {detail.errored} errored · {detail.cancelled} cancelled · {detail.pending} pending</span>
         <span className="muted">{formatTokens(detail.inputTokens)} in · {formatTokens(detail.outputTokens)} out{detail.costUsd != null ? ` · $${detail.costUsd.toFixed(4)}` : ''}</span>
       </div>
-      <div className="job-actions">
-        {activeRun ? (
+      {activeRun ? (
+        <div className="job-actions">
           <button className="danger" onClick={() => onStopRun(activeRun.id)}>Stop</button>
-        ) : detail.status !== 'finished' ? (
+        </div>
+      ) : detail.status !== 'finished' ? (
+        <div className="job-actions">
           <button className="primary" onClick={() => onResume(detail.path)}>Resume</button>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
     </header>
   );
 }
