@@ -9,6 +9,12 @@ Electron app for running Harbor benchmarks and inspecting saved job results.
 - `npm run package` — Electron Forge package build.
 - `npm run check` — all of the above.
 
+## Releases
+
+- `.github/workflows/release.yml` — builds the DMG and deb on a `v*` tag and publishes them. A manual run builds without publishing.
+- `forge.config.ts`, `scripts/ad-hoc-sign-app.mjs` — packaging, Mac signing, and the ad-hoc signature for local builds.
+- `.agents/skills/bump-patch/` — how to release a patch.
+
 ## Code map
 
 - `samples/` — runnable Harbor benchmark definitions, shipped with the app and copied into `~/skipper/datasets` when that folder does not exist yet. `jobs/` folders inside are gitignored.

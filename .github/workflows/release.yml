@@ -1,0 +1,155 @@
+name: Release
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: macos-latest
+            platform: darwin
+            arch: arm64
+          - os: ubuntu-latest
+            platform: linux
+            arch: x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Sync version from tag
+        if: github.event_name == 'push'
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          npm version "$VERSION" --no-git-tag-version --allow-same-version
+
+      - name: Install deb tooling
+        if: matrix.platform == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y fakeroot
+
+      - run: npm ci
+
+      - name: Import Developer ID signing identity
+        if: matrix.platform == 'darwin'
+        shell: bash
+        env:
+          MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+        run: |
+          : "${MACOS_CERTIFICATE:?Set the MACOS_CERTIFICATE repository secret}"
+          : "${MACOS_CERTIFICATE_PASSWORD:?Set the MACOS_CERTIFICATE_PASSWORD repository secret}"
+          keychain="$RUNNER_TEMP/skipper-signing.keychain-db"
+          keychain_password=$(openssl rand -hex 32)
+          certificate=$(mktemp)
+          trap 'rm -f "$certificate"' EXIT
+          printf '%s' "$MACOS_CERTIFICATE" | base64 --decode > "$certificate"
+
+          security create-keychain -p "$keychain_password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$keychain_password" "$keychain"
+          security import "$certificate" -f pkcs12 -k "$keychain" \
+            -P "$MACOS_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$keychain_password" "$keychain"
+          security list-keychains -d user -s "$keychain"
+
+          identity=$(security find-identity -v -p codesigning "$keychain" | awk '/"Developer ID Application:/{print $2; exit}')
+          : "${identity:?The PKCS#12 must contain a valid Developer ID Application certificate and private key}"
+          printf 'SKIPPER_SIGNING_IDENTITY=%s\nSKIPPER_SIGNING_KEYCHAIN=%s\n' "$identity" "$keychain" >> "$GITHUB_ENV"
+
+      - name: Make ${{ matrix.platform }} ${{ matrix.arch }}
+        run: npm run make -- --platform=${{ matrix.platform }} --arch=${{ matrix.arch }}
+
+      - name: Sign, notarize and staple macOS disk image
+        if: matrix.platform == 'darwin'
+        shell: bash
+        env:
+          MACOS_NOTARY_KEY: ${{ secrets.MACOS_NOTARY_KEY }}
+          MACOS_NOTARY_KEY_ID: ${{ secrets.MACOS_NOTARY_KEY_ID }}
+          MACOS_NOTARY_ISSUER_ID: ${{ secrets.MACOS_NOTARY_ISSUER_ID }}
+        run: |
+          : "${MACOS_NOTARY_KEY:?Set the MACOS_NOTARY_KEY repository secret}"
+          : "${MACOS_NOTARY_KEY_ID:?Set the MACOS_NOTARY_KEY_ID repository secret}"
+          : "${MACOS_NOTARY_ISSUER_ID:?Set the MACOS_NOTARY_ISSUER_ID repository secret}"
+          : "${SKIPPER_SIGNING_IDENTITY:?Missing Developer ID signing identity}"
+          arch=${{ matrix.arch }}
+          dmgs=(out/make/dmg/"$arch"/Skipper-*-"$arch".dmg)
+          if [[ ${#dmgs[@]} -ne 1 || ! -f "${dmgs[0]}" ]]; then
+            echo 'Expected exactly one Skipper DMG' >&2
+            exit 1
+          fi
+          dmg=${dmgs[0]}
+
+          codesign --sign "$SKIPPER_SIGNING_IDENTITY" --keychain "$SKIPPER_SIGNING_KEYCHAIN" --timestamp "$dmg"
+
+          notary_dir=$(mktemp -d)
+          trap 'rm -f "$notary_dir/key.p8" "$notary_dir/result.json"; rmdir "$notary_dir"' EXIT
+          printf '%s\n' "$MACOS_NOTARY_KEY" > "$notary_dir/key.p8"
+          auth=(--key "$notary_dir/key.p8" --key-id "$MACOS_NOTARY_KEY_ID" --issuer "$MACOS_NOTARY_ISSUER_ID")
+          result="$notary_dir/result.json"
+          submit_status=0
+          xcrun notarytool submit "$dmg" "${auth[@]}" --wait --output-format json > "$result" || submit_status=$?
+          cat "$result"
+          if [[ $submit_status -ne 0 ]] || ! jq -e '.status == "Accepted"' "$result" >/dev/null; then
+            submission_id=$(jq -r '.id // empty' "$result" || true)
+            if [[ -n "$submission_id" ]]; then
+              xcrun notarytool log "$submission_id" "${auth[@]}" || true
+            fi
+            echo 'Apple did not accept the Skipper DMG' >&2
+            exit 1
+          fi
+          xcrun stapler staple "$dmg"
+          xcrun stapler validate "$dmg"
+          codesign --verify --verbose "$dmg"
+
+      - name: Remove signing keychain
+        if: always() && matrix.platform == 'darwin'
+        shell: bash
+        run: |
+          keychain="$RUNNER_TEMP/skipper-signing.keychain-db"
+          if [[ -f "$keychain" ]]; then
+            security delete-keychain "$keychain"
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.platform }}-${{ matrix.arch }}
+          path: |
+            out/make/**/*.dmg
+            out/make/**/*.deb
+          if-no-files-found: error
+          # Tag builds are copied into the GitHub Release; manual builds only need a short download window.
+          retention-days: 7
+
+  publish:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    # Only this job writes: the build job runs third-party install and build scripts.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: release
+          merge-multiple: true
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        with:
+          generate_release_notes: true
+          files: release/**/*
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

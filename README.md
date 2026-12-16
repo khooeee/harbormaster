@@ -2,6 +2,24 @@
 
 Desktop app for running Harbor benchmarks and inspecting saved results.
 
+## Install (macOS)
+
+Download `Skipper-*-arm64.dmg` from the latest [GitHub Release](../../releases). Apple Silicon (M1 onwards) only.
+
+Open the `.dmg`, drag **Skipper** into Applications, then launch it.
+
+## Install (Ubuntu)
+
+Download `skipper_*_amd64.deb` from the latest [GitHub Release](../../releases), then install it:
+
+```sh
+sudo apt install ./skipper_*_amd64.deb
+```
+
+## Prerequisites
+
+Skipper runs benchmarks with the [Harbor](https://github.com/harbor-framework/harbor) CLI. Install `harbor`, and start Docker before a run that uses it.
+
 ## Develop
 
 ```sh
@@ -28,3 +46,18 @@ New datasets and job output also go in `~/skipper/datasets`; the app monitors it
 ```sh
 npm run check
 ```
+
+## Releasing
+
+Pushing a `v*` tag runs `.github/workflows/release.yml`. It builds an Apple Silicon DMG, signed and notarized, and an x64 Ubuntu `.deb`, then publishes both to a GitHub Release. Ask an agent for a patch release to use the `bump-patch` skill, or tag one yourself:
+
+```sh
+npm version minor   # or major; creates the commit and the tag
+git push origin main --follow-tags
+```
+
+To try a build without publishing it, run the workflow by hand (`gh workflow run release.yml`) and download the files from the finished run.
+
+Signing needs these repository secrets: `MACOS_CERTIFICATE` (a base64 `.p12` with the Developer ID Application certificate and its private key), `MACOS_CERTIFICATE_PASSWORD`, `MACOS_NOTARY_KEY` (the contents of the App Store Connect `.p8` key), `MACOS_NOTARY_KEY_ID` and `MACOS_NOTARY_ISSUER_ID`.
+
+`npm run make` builds an unnotarized copy for your own machine.
