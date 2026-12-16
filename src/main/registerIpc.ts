@@ -22,7 +22,7 @@ import { deleteJobDirs, planJobDeletes } from './harbor/deleteJobs';
 import { listJobs } from './harbor/discoverJobs';
 import { readJobDetail } from './harbor/readJobDetail';
 import { readTrialDetail } from './harbor/readTrialDetail';
-import { datasetsRoot, repoRoot, samplesRoot, settingsPath } from './paths';
+import { dataRoot, datasetsRoot, samplesRoot, settingsPath } from './paths';
 import { EphemeralStore } from './ephemeral';
 import { fetchDatasetVersions } from './registry/fetchDatasetVersions';
 import { listRegistryDatasets } from './registry/listRegistryDatasets';
@@ -151,24 +151,24 @@ export function registerIpc({
 
   ipcMain.handle('datasets:init', async (_event, request: InitRequest) => {
     await mkdir(path.dirname(request.location), { recursive: true });
-    return runHarborCli(harborInitArgs(request), repoRoot());
+    return runHarborCli(harborInitArgs(request), dataRoot());
   });
   ipcMain.handle('datasets:addTasks', async (_event, datasetDir: string, pickedPaths: string[]) => {
     const taskPaths = await expandAddPaths(pickedPaths);
     if (taskPaths.length === 0) {
       return { ok: false, exitCode: null, stdout: '', stderr: 'No task or dataset directories found in the selection.' };
     }
-    return runHarborCli(harborAddArgs(datasetDir, taskPaths), repoRoot());
+    return runHarborCli(harborAddArgs(datasetDir, taskPaths), dataRoot());
   });
   ipcMain.handle('datasets:removeTask', async (_event, datasetDir: string, taskRef: string) =>
-    runHarborCli(harborRemoveArgs(datasetDir, taskRef), repoRoot()));
+    runHarborCli(harborRemoveArgs(datasetDir, taskRef), dataRoot()));
   ipcMain.handle('datasets:sync', async (_event, datasetDir: string, upgrade: boolean) =>
-    runHarborCli(harborSyncArgs(datasetDir, upgrade), repoRoot()));
+    runHarborCli(harborSyncArgs(datasetDir, upgrade), dataRoot()));
   ipcMain.handle('datasets:check', async (_event, taskPath: string) =>
     runner.execCli(harborCheckArgs(taskPath), taskPath));
 
   ipcMain.handle('settings:get', () => settings.get());
-  ipcMain.handle('paths:get', () => ({ repoRoot: repoRoot(), samplesRoot: samplesRoot(), datasetsRoot: datasetsRoot() }));
+  ipcMain.handle('paths:get', () => ({ dataRoot: dataRoot(), samplesRoot: samplesRoot(), datasetsRoot: datasetsRoot() }));
   ipcMain.handle('settings:update', async (_event, patch: Partial<AppSettings>) => settings.update(patch));
   ipcMain.handle('ephemeral:get', () => ephemeral.get());
   ipcMain.handle('ephemeral:update', async (_event, patch: Partial<EphemeralState>) => ephemeral.update(patch));

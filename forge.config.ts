@@ -5,6 +5,8 @@ const config: ForgeConfig = {
   packagerConfig: {
     name: 'Skipper',
     icon: './assets/icon',
+    // The installed app copies these into `~/skipper` on launch.
+    extraResource: ['./samples'],
   },
   plugins: [
     new VitePlugin({
