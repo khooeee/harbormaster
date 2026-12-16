@@ -1,20 +1,16 @@
 import type { ReactNode } from 'react';
 import type { DatasetGroup } from '../../../shared/datasetGroup';
 import type { AppSettings } from '../../../shared/settings';
-import type { View } from '../../view';
-import { DatasetTreeItem } from './DatasetTreeItem';
+import { DatasetListItem } from './DatasetListItem';
 import { HeaderMenu } from './HeaderMenu';
 
 export function DatasetSidebar({
   groups,
   loaded,
   settings,
-  view,
+  selectedKey,
   datasetsRoot,
-  isExpanded,
-  onSetExpanded,
   onOpenDataset,
-  onOpenJob,
   onNewRun,
   onNewDataset,
   onOpenSettings,
@@ -26,12 +22,9 @@ export function DatasetSidebar({
   groups: DatasetGroup[];
   loaded: boolean;
   settings: AppSettings;
-  view: View | null;
+  selectedKey: string | null;
   datasetsRoot: string | null;
-  isExpanded: (key: string) => boolean;
-  onSetExpanded: (key: string, expanded: boolean) => void;
   onOpenDataset: (key: string) => void;
-  onOpenJob: (path: string) => void;
   onNewRun: (key: string | null) => void;
   onNewDataset: () => void;
   onOpenSettings: () => void;
@@ -69,16 +62,12 @@ export function DatasetSidebar({
       <ul className="dataset-tree">
         {loaded && groups.length === 0 && <li className="muted">No datasets yet.</li>}
         {groups.map((group) => (
-          <DatasetTreeItem
+          <DatasetListItem
             key={group.key}
             group={group}
-            expanded={isExpanded(group.key)}
-            selected={view?.kind === 'dataset' && view.key === group.key}
-            selectedJobPath={view?.kind === 'job' ? view.path : null}
+            selected={selectedKey === group.key}
             datasetsRoot={datasetsRoot}
-            onSetExpanded={(expanded) => onSetExpanded(group.key, expanded)}
             onOpen={() => onOpenDataset(group.key)}
-            onOpenJob={onOpenJob}
             onNewRun={() => onNewRun(group.key)}
             onDeleteJobs={onDeleteJobs}
             onDeleteDataset={onDeleteDataset}
