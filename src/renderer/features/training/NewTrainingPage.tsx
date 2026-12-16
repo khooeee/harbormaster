@@ -84,14 +84,12 @@ export function NewTrainingPage({
     <div className="run-panel">
       <header className="run-header"><h2>New training</h2></header>
       <div className="run-form">
-        <p className="muted form-intro">Teaches a small model to work like the model in your passing runs. Everything stays on this Mac.</p>
         <div className="field-row">
           <label>Name<input value={currentName} onChange={(event) => setName(event.target.value)} /></label>
           <label>Base model<input list="base-models" value={baseModel} onChange={(event) => setBaseModel(event.target.value)} /></label>
           <datalist id="base-models">{BASE_MODELS.map((model) => <option key={model} value={model} />)}</datalist>
           <label>Times through the examples<input value={passes} onChange={(event) => setPasses(event.target.value)} /></label>
         </div>
-        <p className="muted form-intro">Any MLX model on Hugging Face works as the base model, but some need far more memory. Qwen3 fits; Qwen3.5 usually does not.</p>
         {runs ? <TrainingRunPicker groups={groups} runs={runs} selected={selected} onToggle={toggle} /> : <p className="muted">Reading runs…</p>}
         <details className="advanced">
           <summary>Advanced</summary>
