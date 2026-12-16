@@ -3,23 +3,29 @@ import { datasetKey } from '../shared/datasetKey';
 import { groupByDataset } from '../shared/groupByDataset';
 import type { JobSummary } from '../shared/jobSummary';
 import { runLabel } from '../shared/runLabel';
+import type { RunPreset } from '../shared/runPreset';
 import type { RunRequest } from '../shared/runRequest';
 import { DatasetPage } from './features/dataset/DatasetPage';
 import { NewDatasetPage } from './features/dataset/NewDatasetPage';
 import { JobDetailView } from './features/job/JobDetailView';
 import { RunPanel } from './features/run/RunPanel';
 import { DatasetSidebar } from './features/sidebar/DatasetSidebar';
+import { TrainingList } from './features/sidebar/TrainingList';
+import { NewTrainingPage } from './features/training/NewTrainingPage';
+import { TrainingPage } from './features/training/TrainingPage';
 import { PanelResizer } from './PanelResizer';
 import { SIDEBAR_DEFAULT_WIDTH } from '../shared/sidebarWidth';
 import { useExpandedDatasets } from './useExpandedDatasets';
 import { useHarborData } from './useHarborData';
 import { useJobDetail } from './useJobDetail';
 import { useSidebarWidth } from './useSidebarWidth';
+import { useTrainings } from './useTrainings';
 import type { DatasetTab, View } from './view';
 
 export function App() {
   const { settings, datasets, jobs, runs, paths, loaded, refreshKey, refresh, toggleTheme } = useHarborData();
   const groups = useMemo(() => groupByDataset(datasets, jobs, runs), [datasets, jobs, runs]);
+  const { trainings, served, changes } = useTrainings();
   const { isExpanded, setExpanded } = useExpandedDatasets(groups);
   const [sidebarWidth, setSidebarWidth] = useSidebarWidth();
   const [chosenView, setView] = useState<View | null>(null);
@@ -38,7 +44,8 @@ export function App() {
     showDataset(key, tab);
   };
   const openJob = (path: string) => setView({ kind: 'job', path });
-  const openNewRun = (key: string | null) => setView({ kind: 'new-run', key });
+  const openNewRun = (key: string | null, preset?: RunPreset) => setView({ kind: 'new-run', key, preset });
+  const openTraining = (id: string) => setView({ kind: 'training', id });
 
   const startRun = async (request: RunRequest) => {
     const run = await window.harbor.startRun(request);
@@ -74,9 +81,26 @@ export function App() {
     if (view?.kind === 'new-run') {
       return (
         <RunPanel
-          key={view.key}
+          key={`${view.key}\n${view.preset?.model}`}
           group={group ?? null}
+          preset={view.preset}
           onStart={startRun}
+        />
+      );
+    }
+    if (view?.kind === 'new-training') {
+      return <NewTrainingPage groups={groups} trainings={trainings} onStarted={openTraining} />;
+    }
+    if (view?.kind === 'training') {
+      return (
+        <TrainingPage
+          key={view.id}
+          id={view.id}
+          changes={changes}
+          groups={groups}
+          served={served}
+          onTest={openNewRun}
+          onOpenJob={openJob}
         />
       );
     }
@@ -126,13 +150,21 @@ export function App() {
         onSetExpanded={setExpanded}
         onOpenDataset={showDataset}
         onOpenJob={openJob}
-        onNewRun={openNewRun}
+        onNewRun={(key) => openNewRun(key)}
         onNewDataset={() => setView({ kind: 'new-dataset' })}
         onOpenSettings={() => void window.harbor.openSettings()}
         onToggleTheme={toggleTheme}
         onDeleteJobs={deleteJobs}
         onDeleteDataset={deleteDataset}
-      />
+      >
+        <TrainingList
+          trainings={trainings}
+          selectedId={view?.kind === 'training' ? view.id : null}
+          onOpen={openTraining}
+          onNew={() => setView({ kind: 'new-training' })}
+          onDelete={(id) => void window.training.remove(id)}
+        />
+      </DatasetSidebar>
       <PanelResizer width={sidebarWidth} onResize={setSidebarWidth} defaultWidth={SIDEBAR_DEFAULT_WIDTH} />
       <main className="main">{renderMain()}</main>
     </div>

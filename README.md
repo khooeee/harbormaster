@@ -20,6 +20,8 @@ sudo apt install ./skipper_*_amd64.deb
 
 Skipper runs benchmarks with the [Harbor](https://github.com/harbor-framework/harbor) CLI. Install `harbor`, and start Docker before a run that uses it.
 
+Training a model also needs an Apple Silicon Mac and [uv](https://docs.astral.sh/uv/), which downloads the trainer the first time.
+
 ## Develop
 
 ```sh
@@ -32,6 +34,16 @@ The app keeps its data in `~/skipper`, whether you install it or run `npm start`
 - **+** in the sidebar header creates a local dataset with `harbor init`, or runs one from the registry. Search Harbor Hub's public datasets there, or type any name `harbor run -d` accepts.
 - **New run** on a dataset launches `harbor run`. Registry datasets let you pick a published version. Open an incomplete run to resume it with `harbor jobs resume`.
 - A dataset's **Runs** tab compares its runs. Its **Tasks** tab creates tasks, manages `dataset.toml`, and publishes to the Harbor registry.
+
+## Train a model
+
+Skipper can teach a small model to work like the model behind your passing runs. Nothing is uploaded.
+
+1. **Collect:** run datasets with the `terminus-2` agent. Skipper saves the exact conversation of every such run. **Attempts per task** gives you more examples from the same tasks. Runs made before this feature cannot be used.
+2. **Train:** press **+** next to **Training** in the sidebar, then pick runs and a base model. Only passing attempts are used, and some tasks are held back to check that the model is learning and not memorizing. Trainings are saved in `~/skipper/trainings`.
+3. **Test:** on a finished training, **Test model** starts the trained model and opens **New run** with it filled in. **Test original** does the same for the model it started from, and the page shows both pass rates.
+
+The base model can be any MLX model on Hugging Face. On a 32 GB Mac, `mlx-community/Qwen3-4B-4bit` trains in about 9 GB. Qwen3.5 models need far more.
 
 ## Sample benchmarks
 

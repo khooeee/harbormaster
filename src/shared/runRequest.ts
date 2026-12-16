@@ -3,6 +3,8 @@ export interface RunRequest {
   dataset: string;
   path: string;
   taskLimit: number | null;
+  /** How many times to try each task. */
+  attempts: number;
   concurrency: number;
   agent: string;
   model: string;

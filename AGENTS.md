@@ -24,6 +24,8 @@ Electron app for running Harbor benchmarks and inspecting saved job results.
 - `src/main/harbor/` — Harbor job discovery and parsers for `config.json`, `result.json`, `lock.json`, trial results, trajectories, and log tails. `deleteJobs.ts` guards and removes job folders.
 - `src/main/runner/` — `harbor` CLI resolution and `harbor run` / `harbor jobs resume` / ad-hoc CLI process management.
 - `src/main/datasets/` — dataset and task discovery under `datasets/` (task.toml/dataset.toml scanning), short-lived `harbor` CLI commands (init/add/remove/sync), and dataset folder deletion (`deleteDataset.ts`, `datasets/` only).
+- `~/skipper/trainings/` — one folder per training: `training.json`, the examples in `data/`, `train.log`, and the trained model in `adapters/`.
+- `src/main/training/` — SFT on this Mac. `readAttempts.ts` turns saved runs into examples, `TrainingRunner.ts` runs `mlx_lm.lora`, `ModelServer.ts` runs a trained or original model behind `startModelProxy.ts` so Harbor can test it, and `spawnMlx.ts` starts both tools through `uv` with a pinned version.
 - `src/main/registry/` — public dataset list from Harbor Hub (cached), and a dataset's versions from the Hub or the legacy registry.
 - `src/main/settings.ts`, `src/main/ephemeral.ts`, `src/main/paths.ts` — persisted app settings, ephemeral UI state (`ephemeral.json`), and the data folder paths.
 - `src/main/prepareDataFolder.ts` — starts `~/skipper/datasets` with a copy of the samples on first launch.
@@ -33,6 +35,8 @@ Electron app for running Harbor benchmarks and inspecting saved job results.
 - `src/shared/groupByDataset.ts`, `src/shared/datasetKey.ts` — which dataset each saved job and live run belongs to.
 - `src/shared/datasetOrigin.ts`, `src/shared/datasetTooltip.ts` — whether a dataset is local or from the registry, and its tooltip text.
 - `src/shared/liveJobStatus.ts` — whether a saved job is running, using the app's own process for it.
+- `src/shared/trainingExamples.ts`, `src/shared/splitByTask.ts`, `src/shared/trainerArgs.ts`, `src/shared/parseTrainingLog.ts` — what the model learns from, which tasks are held back, and the trainer's options and output.
+- `src/shared/trainingApi.ts` — typed `window.training` bridge.
 - `src/renderer/App.tsx`, `src/renderer/view.ts` — layout and which page the main pane shows.
 - `src/renderer/ContextMenu.tsx`, `src/renderer/useContextMenu.ts` — right-click menus on sidebar rows and run tables.
 - `src/renderer/CopyButton.tsx` — copy icon button that shows a check once copied.
@@ -42,6 +46,7 @@ Electron app for running Harbor benchmarks and inspecting saved job results.
 - `src/renderer/features/job/` — job header, task table, and trial inspector.
 - `src/renderer/features/trial/` — trajectory, verifier, terminal, and log viewers.
 - `src/renderer/features/run/` — run form, its dataset version picker, and run status cards.
+- `src/renderer/features/training/` — new training page, training page with its loss chart, and testing the result. The sidebar list is `features/sidebar/TrainingList.tsx`.
 - `src/renderer/features/registry/` — registry dataset browser shown in the run form.
 - `src/renderer/features/dataset/` — dataset page (Runs and Tasks tabs), new dataset/task form, and Harbor CLI actions.
 - `src/renderer/styles.css` — app styles.
@@ -53,3 +58,5 @@ Electron app for running Harbor benchmarks and inspecting saved job results.
 - Keep files focused and under ~300 lines; prefer one export per file.
 - Do not commit `samples/*/jobs/` or anything under `datasets/`; they are local Harbor output.
 - The app reads Harbor job folders directly; it does not require `harbor view` or a Python server for results.
+- Training reads the exact conversation that `store_all_messages` saves in a trial's `result.json`, plus the thinking and token counts in `trajectory.json`. Only `terminus-2` writes both.
+- `parseTrainingLog.ts` reads the output of the `mlx-lm` version pinned in `spawnMlx.ts`. Check it when you change the version.

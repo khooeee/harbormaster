@@ -67,7 +67,12 @@ export interface HarborTrialResult {
   agent_result?: {
     n_input_tokens?: number | null;
     n_output_tokens?: number | null;
-    metadata?: { n_episodes?: number };
+    metadata?: {
+      n_episodes?: number;
+      summarization_count?: number;
+      /** The exact conversation, saved by runs that can train a model. */
+      all_messages?: unknown;
+    };
   };
   verifier_result?: {
     rewards?: Record<string, unknown>;

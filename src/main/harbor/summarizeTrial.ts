@@ -6,6 +6,9 @@ import { readJsonFile } from './jsonFile';
 import type { HarborTrialResult } from './jobJson';
 import { num, record, text } from './unknown';
 
+// Runs that can train a model keep their whole conversation in this file.
+const MAX_RESULT_CHARS = 64_000_000;
+
 function rewardFrom(result: HarborTrialResult | null): number | null {
   const rewards = record(result?.verifier_result?.rewards);
   if (!rewards) return null;
@@ -25,7 +28,7 @@ function durationMs(startedAt: string | null, finishedAt: string | null): number
 }
 
 export async function summarizeTrialDir(trialPath: string): Promise<TrialSummary> {
-  const result = await readJsonFile<HarborTrialResult>(path.join(trialPath, 'result.json'));
+  const result = await readJsonFile<HarborTrialResult>(path.join(trialPath, 'result.json'), MAX_RESULT_CHARS);
   const taskName = text(result?.task_name) ?? path.basename(trialPath).split('__')[0] ?? path.basename(trialPath);
   const name = text(result?.trial_name) ?? path.basename(trialPath);
   const exceptionType = text(result?.exception_info?.exception_type);
