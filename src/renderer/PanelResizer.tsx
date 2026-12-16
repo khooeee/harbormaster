@@ -3,11 +3,14 @@ export function PanelResizer({
   onResize,
   defaultWidth,
   invert = false,
+  plain = false,
 }: {
   width: number;
   onResize: (width: number) => void;
   defaultWidth: number;
   invert?: boolean;
+  /** Keep the border plain instead of turning blue on hover. */
+  plain?: boolean;
 }) {
   const onMouseDown = (event: React.MouseEvent) => {
     event.preventDefault();
@@ -28,7 +31,7 @@ export function PanelResizer({
   };
   return (
     <div
-      className="resizer"
+      className={`resizer${plain ? ' plain' : ''}`}
       role="separator"
       aria-orientation="vertical"
       onMouseDown={onMouseDown}

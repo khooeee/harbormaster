@@ -27,7 +27,6 @@ export function RunsColumn({
             <button className="tree-add" aria-label={`New run of ${group.name}`} title="New run" onClick={() => onNewRun(group.key)}>+</button>
           )}
         </div>
-        {group && <p className="muted">{group.jobs.length} run{group.jobs.length === 1 ? '' : 's'}</p>}
       </div>
       <ul className="runs-list">
         {loaded && !group && <li className="muted">Select a dataset.</li>}
