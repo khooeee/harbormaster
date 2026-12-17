@@ -56,6 +56,7 @@ export function TestModel({
   return (
     <section className="test-model">
       <h3>Test</h3>
+      {training.remote && <p className="muted">The model runs on {training.remote.host}. Test prompts go there over SSH.</p>}
       <div className="test-controls">
         <label>Test on
           <select value={key} onChange={(event) => setChosenKey(event.target.value)}>

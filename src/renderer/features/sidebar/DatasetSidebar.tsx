@@ -14,6 +14,7 @@ export function DatasetSidebar({
   onRunFromRegistry,
   onNewDataset,
   onOpenSettings,
+  onMachines,
   onToggleTheme,
   onDeleteJobs,
   onDeleteDataset,
@@ -27,6 +28,7 @@ export function DatasetSidebar({
   onOpenDataset: (key: string) => void;
   onRunFromRegistry: () => void;
   onNewDataset: () => void;
+  onMachines: () => void;
   onOpenSettings: () => void;
   onToggleTheme: () => void;
   onDeleteJobs: (jobPaths: string[], label: string) => void;
@@ -53,6 +55,7 @@ export function DatasetSidebar({
             icon="⋯"
             items={[
               { label: settings.theme === 'dark' ? 'Light theme' : 'Dark theme', onSelect: onToggleTheme },
+              { label: 'Remote machines…', onSelect: onMachines },
               { label: 'Open settings.json', onSelect: onOpenSettings },
             ]}
           />

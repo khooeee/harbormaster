@@ -2,6 +2,7 @@ import type { TrainingDataset } from './training';
 
 export interface TrainingRequest {
   name: string;
+  host?: string;
   baseModel: string;
   jobPaths: string[];
   datasets: TrainingDataset[];

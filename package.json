@@ -12,7 +12,7 @@
   "scripts": {
     "start": "electron-forge start",
     "typecheck": "tsc --noEmit --noUnusedLocals --noUnusedParameters",
-    "test": "node --experimental-strip-types --test src/**/*.test.ts",
+    "test": "node --experimental-strip-types --test src/**/*.test.ts && python3 scripts/training_test.py",
     "package": "electron-forge package",
     "make": "electron-forge make",
     "check": "npm run typecheck && npm test && npm run package"

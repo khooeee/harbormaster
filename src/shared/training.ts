@@ -1,3 +1,4 @@
+import type { Device, RemoteJob } from './trainingTarget';
 import type { LossPoint } from './lossPoint';
 
 export type TrainingStatus = 'running' | 'finished' | 'stopped' | 'error';
@@ -13,6 +14,9 @@ export interface Training {
   /** Also its folder name. */
   id: string;
   baseModel: string;
+  /** Older trainings used MLX-LM on this Mac. */
+  device?: Device;
+  remote?: RemoteJob;
   datasets: TrainingDataset[];
   attempts: number;
   examples: number;
@@ -30,4 +34,6 @@ export interface TrainingDetail extends Training {
   log: string;
   /** Whether a trained model was saved. Stopped trainings can have one too. */
   hasModel: boolean;
+  downloaded: boolean;
+  connectionError?: string;
 }

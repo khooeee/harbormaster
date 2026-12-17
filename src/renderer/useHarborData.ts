@@ -9,6 +9,7 @@ import type { AppPaths } from '../shared/appPaths';
 export function useHarborData() {
   const [settings, setSettings] = useState<AppSettings>(() => ({
     jobDirs: [],
+    remoteMachines: [],
     theme: document.documentElement.dataset.theme === 'light' ? 'light' : 'dark',
   }));
   const [datasets, setDatasets] = useState<DatasetSummary[]>([]);
@@ -73,5 +74,9 @@ export function useHarborData() {
     setSettings(await window.harbor.updateSettings({ theme: settings.theme === 'dark' ? 'light' : 'dark' }));
   }, [settings.theme]);
 
-  return { settings, datasets, jobs, runs, paths, loaded, refreshKey, refresh, toggleTheme };
+  const saveMachines = async (remoteMachines: string[]) => {
+    setSettings(await window.harbor.updateSettings({ remoteMachines }));
+  };
+
+  return { settings, saveMachines, datasets, jobs, runs, paths, loaded, refreshKey, refresh, toggleTheme };
 }

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import type { ChatTarget } from '../shared/chat';
 import { datasetKey } from '../shared/datasetKey';
 import { groupByDataset } from '../shared/groupByDataset';
@@ -16,6 +16,7 @@ import { RunPanel } from './features/run/RunPanel';
 import { DatasetSidebar } from './features/sidebar/DatasetSidebar';
 import { TrainingList } from './features/sidebar/TrainingList';
 import { NewTrainingPage } from './features/training/NewTrainingPage';
+import { RemoteMachines } from './features/training/RemoteMachines';
 import { TrainingPage } from './features/training/TrainingPage';
 import { PanelResizer } from './PanelResizer';
 import { SIDEBAR_DEFAULT_WIDTH } from '../shared/sidebarWidth';
@@ -26,7 +27,9 @@ import { useTrainings } from './useTrainings';
 import type { DatasetTab } from './view';
 
 export function App() {
-  const { settings, datasets, jobs, runs, paths, loaded, refreshKey, refresh, toggleTheme } = useHarborData();
+  const [machinesOpen, setMachinesOpen] = useState(false);
+  const openMachines = () => setMachinesOpen(true);
+  const { settings, saveMachines, datasets, jobs, runs, paths, loaded, refreshKey, refresh, toggleTheme } = useHarborData();
   const groups = useMemo(() => groupByDataset(datasets, jobs, runs), [datasets, jobs, runs]);
   const { trainings, served, changes } = useTrainings();
   const [sidebarWidth, setSidebarWidth] = useSidebarWidth();
@@ -99,7 +102,7 @@ export function App() {
       );
     }
     if (view?.kind === 'new-training') {
-      return <NewTrainingPage groups={groups} trainings={trainings} onStarted={openTraining} />;
+      return <NewTrainingPage hosts={settings.remoteMachines} onMachines={openMachines} groups={groups} trainings={trainings} onStarted={openTraining} />;
     }
     if (view?.kind === 'chat') {
       return (
@@ -173,6 +176,7 @@ export function App() {
         onOpenDataset={openDataset}
         onRunFromRegistry={() => openNewRun(null)}
         onNewDataset={() => visit({ kind: 'new-dataset' })}
+        onMachines={openMachines}
         onOpenSettings={() => void window.harbor.openSettings()}
         onToggleTheme={toggleTheme}
         onDeleteJobs={deleteJobs}
@@ -191,6 +195,7 @@ export function App() {
         <HistoryBar canGoBack={canGoBack} canGoForward={canGoForward} onBack={back} onForward={forward} />
         <div className="main-page">{renderMain()}</div>
       </main>
+      {machinesOpen && <RemoteMachines hosts={settings.remoteMachines} onSave={saveMachines} onClose={() => setMachinesOpen(false)} />}
     </div>
   );
 }

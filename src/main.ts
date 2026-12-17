@@ -10,6 +10,7 @@ import { shellEnv } from './main/shellEnv/shellEnv';
 import { showTooltipsImmediately } from './main/showTooltipsImmediately';
 import { confirmQuit } from './main/training/confirmQuit';
 import { ModelServer } from './main/training/ModelServer';
+import { RemoteJobs } from './main/training/RemoteJobs';
 import { registerTrainingIpc } from './main/training/registerTrainingIpc';
 import { TrainingRunner } from './main/training/TrainingRunner';
 import { TrainingStore } from './main/training/TrainingStore';
@@ -23,7 +24,7 @@ const trainings = new TrainingStore();
 const notifyTrainingChanged = () => {
   for (const window of BrowserWindow.getAllWindows()) window.webContents.send('training:changed', {});
 };
-const trainer = new TrainingRunner(trainings, notifyTrainingChanged);
+const trainer = new TrainingRunner(trainings, new RemoteJobs(trainings, settings, notifyTrainingChanged), notifyTrainingChanged);
 const modelServer = new ModelServer(trainings, notifyTrainingChanged);
 let mainWindow: BrowserWindow | null = null;
 
