@@ -306,3 +306,9 @@ label.checkbox input { width: auto; }
 .serving { display: flex; align-items: center; gap: 10px; }
 button.link { padding: 0; border: 0; background: transparent; color: var(--accent); }
 button.link:hover { text-decoration: underline; }
+
+.machines { width: min(500px, 90vw); color: var(--text); background: transparent; padding: 0; border: 0; }
+.machines::backdrop { background: rgb(0 0 0 / 45%); }
+.machines .test-controls { align-items: center; overflow-wrap: anywhere; }
+.machines .test-controls:has(input) { align-items: end; }
+.machines .test-controls > :first-child { flex: 1; }

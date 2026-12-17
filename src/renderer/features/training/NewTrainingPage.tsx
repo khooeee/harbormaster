@@ -2,37 +2,45 @@ import { useEffect, useState } from 'react';
 import type { DatasetGroup } from '../../../shared/datasetGroup';
 import { nextTrainingName } from '../../../shared/nextTrainingName';
 import type { Training } from '../../../shared/training';
+import { trainingModels, type LocalDevice } from '../../../shared/trainingTarget';
 import { errorText } from '../../errorText';
 import { TrainingRunPicker } from './TrainingRunPicker';
 import { useTrainingRuns } from './useTrainingRuns';
 
-// Qwen3.5 is left out: training its 4B model needs over 27 GB even for short examples, and Qwen3's needs 9 GB.
-const BASE_MODELS = ['mlx-community/Qwen3-4B-4bit', 'mlx-community/Qwen3-1.7B-4bit', 'mlx-community/Qwen3-8B-4bit'];
 const DEFAULT_MAX_TOKENS = 8192;
 
 export function NewTrainingPage({
+  hosts,
+  onMachines,
   groups,
   trainings,
   onStarted,
 }: {
+  hosts: string[];
+  onMachines: () => void;
   groups: DatasetGroup[];
   trainings: Training[];
   onStarted: (id: string) => void;
 }) {
   const [name, setName] = useState<string | null>(null);
-  const [baseModel, setBaseModel] = useState(BASE_MODELS[0]);
+  const [local, setLocal] = useState<LocalDevice | null>(null);
+  const [selectedHost, setHost] = useState('');
+  const host = hosts.includes(selectedHost) ? selectedHost : '';
+  const models = trainingModels(host ? 'cuda' : local?.device ?? 'mac');
+  const [customModel, setBaseModel] = useState<string | null>(null);
+  const baseModel = customModel ?? models[0];
   const [passes, setPasses] = useState('2');
   const [maxTokensText, setMaxTokensText] = useState(String(DEFAULT_MAX_TOKENS));
   const [maxTokens, setMaxTokens] = useState(DEFAULT_MAX_TOKENS);
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [problem, setProblem] = useState<string | null>(null);
+  const problem = host ? null : local?.problem;
   const [otherServer, setOtherServer] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const runs = useTrainingRuns(groups, maxTokens);
 
   useEffect(() => {
-    void window.training.problem().then(setProblem);
+    void window.training.localDevice().then(setLocal).catch((error) => setLocal({ device: null, problem: errorText(error) }));
     void window.training.otherServerRunning().then(setOtherServer);
   }, []);
 
@@ -65,6 +73,7 @@ export function NewTrainingPage({
     try {
       const training = await window.training.start({
         name: currentName,
+        host: host || undefined,
         baseModel,
         jobPaths,
         datasets: groups
@@ -82,12 +91,28 @@ export function NewTrainingPage({
 
   return (
     <div className="run-panel">
-      <header className="run-header"><h2>New training</h2></header>
+      <header className="run-header">
+        <h2>New training</h2>
+        <button onClick={onMachines}>Remote machines…</button>
+      </header>
       <div className="run-form">
         <div className="field-row">
           <label>Name<input value={currentName} onChange={(event) => setName(event.target.value)} /></label>
+          <label>Run on
+            <select value={host} disabled={busy} onChange={(event) => {
+              setHost(event.target.value);
+              setBaseModel(null);
+              setError(null);
+            }}>
+              <option value="">{local?.device === 'mac' ? 'This Mac' : local?.device === 'cuda' ? 'This Linux GPU' : 'This computer'}</option>
+              {hosts.map((name) => <option key={name} value={name}>{name} · SSH</option>)}
+            </select>
+          </label>
+        </div>
+        {host && <p className="warning">Skipper will send training and validation examples, including saved conversations, to {host} over SSH. Training continues there when you quit.</p>}
+        <div className="field-row">
           <label>Base model<input list="base-models" value={baseModel} onChange={(event) => setBaseModel(event.target.value)} /></label>
-          <datalist id="base-models">{BASE_MODELS.map((model) => <option key={model} value={model} />)}</datalist>
+          <datalist id="base-models">{models.map((model) => <option key={model} value={model} />)}</datalist>
           <label>Times through the examples<input value={passes} onChange={(event) => setPasses(event.target.value)} /></label>
         </div>
         {runs ? <TrainingRunPicker groups={groups} runs={runs} selected={selected} onToggle={toggle} /> : <p className="muted">Reading runs…</p>}
@@ -104,12 +129,12 @@ export function NewTrainingPage({
             {taskCount < 2 && ' Choose runs that cover at least 2 tasks, so one can be held back to check progress.'}
           </p>
         )}
-        {otherServer && <p className="warning">A model server is running on this Mac. Stop it first, or training may run out of memory.</p>}
+        {!host && otherServer && <p className="warning">A model server is running on this computer. Stop it first, or training may run out of memory.</p>}
         {problem && <p className="error">{problem}</p>}
         {alreadyTraining && <p className="warning">Another training is running. Stop it or wait for it to finish.</p>}
         <div className="form-actions">
-          <button className="primary" disabled={busy || problem != null || alreadyTraining || taskCount < 2} onClick={() => void submit()}>
-            {busy ? 'Starting…' : 'Start training'}
+          <button className="primary" disabled={busy || (!local && !host) || problem != null || alreadyTraining || taskCount < 2} onClick={() => void submit()}>
+            {busy ? 'Starting…' : host ? 'Send examples and start training' : 'Start training'}
           </button>
         </div>
         {error && <p className="error">{error}</p>}

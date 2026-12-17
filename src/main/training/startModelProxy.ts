@@ -1,10 +1,10 @@
 import { createServer, request, type Server } from 'node:http';
 
 /**
- * Passes requests on to `mlx_lm.server`, replacing the model name. That server downloads whatever
+ * Routes requests to the chosen local server or SSH tunnel. The MLX server downloads whatever
  * name it is asked for unless it is `default_model`, and saved runs should show the real name.
  */
-export function startModelProxy(port: number, targetPort: number): Promise<Server> {
+export function startModelProxy(port: number, targetPort: number, apiKey = ''): Promise<Server> {
   const server = createServer((incoming, outgoing) => {
     const chunks: Buffer[] = [];
     incoming.on('data', (chunk: Buffer) => chunks.push(chunk));
@@ -23,7 +23,7 @@ export function startModelProxy(port: number, targetPort: number): Promise<Serve
           port: targetPort,
           path: incoming.url,
           method: incoming.method,
-          headers: { 'content-type': incoming.headers['content-type'] ?? 'application/json', 'content-length': body.length },
+          headers: { 'content-type': incoming.headers['content-type'] ?? 'application/json', 'content-length': body.length, ...(apiKey ? { authorization: `Bearer ${apiKey}` } : {}) },
         },
         (response) => {
           outgoing.writeHead(response.statusCode ?? 502, response.headers);

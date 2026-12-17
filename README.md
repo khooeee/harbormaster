@@ -20,7 +20,7 @@ sudo apt install ./skipper_*_amd64.deb
 
 Skipper runs benchmarks with the [Harbor](https://github.com/harbor-framework/harbor) CLI. Install `harbor`, and start Docker before a run that uses it.
 
-Training a model also needs an Apple Silicon Mac and [uv](https://docs.astral.sh/uv/), which downloads the trainer the first time.
+Training a model needs [uv](https://docs.astral.sh/uv/). On a Mac it uses Apple Silicon. On Linux it needs an NVIDIA GPU. A Mac can also train on a remote Linux GPU over SSH.
 
 ## Develop
 
@@ -37,13 +37,15 @@ The app keeps its data in `~/skipper`, whether you install it or run `npm start`
 
 ## Train a model
 
-Skipper can teach a small model to work like the model behind your passing runs. Nothing is uploaded.
+Skipper can teach a small model to work like the model behind your passing runs.
 
 1. **Collect:** run datasets with the `terminus-2` agent. Skipper saves the exact conversation of every such run. **Attempts per task** gives you more examples from the same tasks. Runs made before this feature cannot be used.
-2. **Train:** press **+** next to **Training** in the sidebar, then pick runs and a base model. Only passing attempts are used, and some tasks are held back to check that the model is learning and not memorizing. Trainings are saved in `~/skipper/trainings`.
+2. **Train:** press **+** next to **Training** in the sidebar, then pick where to run it, the runs, and a base model. Only passing attempts are used, and some tasks are held back to check that the model is learning and not memorizing. Trainings are saved in `~/skipper/trainings`.
 3. **Test:** on a finished training, **Test model** starts the trained model and opens **New run** with it filled in. **Test original** does the same for the model it started from, and the page shows both pass rates.
 
-The base model can be any MLX model on Hugging Face. On a 32 GB Mac, `mlx-community/Qwen3-4B-4bit` trains in about 9 GB. Qwen3.5 models need far more.
+**Run on** can be this Mac, this Linux machine, or a remote Linux GPU. Add a remote machine from the sidebar menu. Connect to it once in Terminal first. Skipper uses your SSH config and sends the training examples there. That job keeps going after you quit, and reappears when you open Skipper again.
+
+On a 32 GB Mac, `mlx-community/Qwen3-4B-4bit` trains in about 9 GB. Qwen3.5 models need far more. A remote GPU serves the full-size base model when you test, which needs more memory than the 4-bit training run.
 
 ## Chat with a model
 

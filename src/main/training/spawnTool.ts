@@ -2,37 +2,42 @@ import { spawn } from 'node:child_process';
 import { shellEnv } from '../shellEnv/shellEnv';
 import { findUv } from './findUv';
 
-// Pinned because the app reads this version's progress output. uv downloads it on first use.
-const MLX_LM = 'mlx-lm==0.32.2';
+import { sshArgs } from '../../shared/sshArgs';
+import type { RemoteJob } from '../../shared/trainingTarget';
+import control from './worker/remote.py?raw';
 
-export interface MlxProcess {
+export interface ToolProcess {
   stop: () => void;
 }
 
-/** Starts an MLX command line tool. `onExit` gets the exit code, or null when it was stopped or never started. */
-export async function spawnMlx({
-  tool,
+/** Runs uv locally or through a private SSH tunnel for remote testing. `onExit` gets the exit code, or null when it was stopped or never started. */
+export async function spawnTool({
+  tunnel,
   args,
   cwd,
   onOutput,
   onExit,
 }: {
-  tool: 'mlx_lm.lora' | 'mlx_lm.server';
+  tunnel?: { job: RemoteJob; port: number };
   args: string[];
   cwd: string;
   onOutput: (chunk: string) => void;
   onExit: (code: number | null, error: string | null) => void;
-}): Promise<MlxProcess> {
+}): Promise<ToolProcess> {
   const env = await shellEnv.get();
-  const uv = findUv(env);
+  const uv = tunnel ? 'ssh' : findUv(env);
   if (!uv) throw new Error('uv not found. Install it or set UV_BIN.');
-  const child = spawn(uv, ['tool', 'run', '--from', MLX_LM, tool, ...args], {
+  const command = tunnel ? sshArgs(control, tunnel.job, 'serve', tunnel.port) : args;
+  const child = spawn(uv, command, {
     cwd,
     env: { ...env, PYTHONUNBUFFERED: '1' },
-    stdio: ['ignore', 'pipe', 'pipe'],
+    stdio: 'pipe',
     // Its own process group, so stopping reaches the tool that uv started as well as uv.
     detached: true,
   });
+  child.stdin.on('error', () => {}); // SSH may fail before reading the request.
+  if (tunnel) child.stdin.write(JSON.stringify(args) + '\n');
+  else child.stdin.end();
   let ended = false;
   const end = (code: number | null, error: string | null) => {
     if (ended) return;

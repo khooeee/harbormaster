@@ -1,4 +1,4 @@
-import { mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseTrainingLog } from '../../shared/parseTrainingLog';
 import { tailText } from '../../shared/tailText';
@@ -34,12 +34,14 @@ export class TrainingStore {
   }
 
   read(id: string): Promise<Training | null> {
-    return readJsonFile<Training>(path.join(this.dir(id), 'training.json'));
+    return readJsonFile<Training>(path.join(this.dir(id), 'training.json')).then((value) => value?.id === id ? value : null);
   }
 
   async write(training: Training): Promise<void> {
     await mkdir(this.dir(training.id), { recursive: true });
-    await writeFile(path.join(this.dir(training.id), 'training.json'), JSON.stringify(training, null, 2), 'utf8');
+    const file = path.join(this.dir(training.id), 'training.json');
+    await writeFile(file + '.tmp', JSON.stringify(training, null, 2), 'utf8');
+    await rename(file + '.tmp', file);
   }
 
   async remove(id: string): Promise<void> {
@@ -61,10 +63,16 @@ export class TrainingStore {
     if (!training) return null;
     const [log, hasModel] = await Promise.all([readTextFile(this.logPath(id)), this.hasModel(id)]);
     const { text, train, heldBack } = parseTrainingLog(log ?? '');
-    return { ...training, train, heldBack, log: tailText(text, LOG_LIMIT), hasModel };
+    return {
+      ...training, train, heldBack, log: tailText(text, LOG_LIMIT),
+      hasModel: training.remote ? training.status === 'finished' : hasModel,
+      downloaded: !!training.remote && hasModel,
+    };
   }
 
   async hasModel(id: string): Promise<boolean> {
-    return stat(path.join(this.adapterDir(id), 'adapters.safetensors')).then((info) => info.isFile(), () => false);
+    const files = await readdir(this.adapterDir(id)).catch((): string[] => []);
+    return files.includes('adapter_config.json') &&
+      (files.includes('adapters.safetensors') || files.includes('adapter_model.safetensors'));
   }
 }

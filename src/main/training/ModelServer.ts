@@ -1,16 +1,18 @@
+import { randomUUID } from 'node:crypto';
+import { serverArgs } from '../../shared/serverArgs';
 import type { Server } from 'node:http';
-import { SERVED_MODEL_MAX_OUTPUT, SERVED_MODEL_PORT, type ModelVariant, type ServedModel } from '../../shared/servedModel';
+import { SERVED_MODEL_PORT, type ModelVariant, type ServedModel } from '../../shared/servedModel';
 import { tailText } from '../../shared/tailText';
 import type { Training } from '../../shared/training';
 import { trainingModelName } from '../../shared/trainingModelName';
 import { freePort } from './freePort';
-import { spawnMlx, type MlxProcess } from './spawnMlx';
+import { spawnTool, type ToolProcess } from './spawnTool';
 import { startModelProxy } from './startModelProxy';
 import type { TrainingStore } from './TrainingStore';
 
 interface Session {
   served: ServedModel;
-  process: MlxProcess | null;
+  process: ToolProcess | null;
   proxy: Server | null;
   /** The end of what the server printed, to explain a failure. */
   output: string;
@@ -53,10 +55,11 @@ export class ModelServer {
     this.onChanged();
     try {
       const port = await freePort();
-      session.proxy = await startModelProxy(SERVED_MODEL_PORT, port);
-      session.process = await spawnMlx({
-        tool: 'mlx_lm.server',
-        args: this.serverArgs(training, variant, port),
+      const apiKey = training.device === 'cuda' ? randomUUID() : '';
+      session.proxy = await startModelProxy(SERVED_MODEL_PORT, port, apiKey);
+      session.process = await spawnTool({
+        tunnel: training.remote && { job: training.remote, port },
+        args: serverArgs(training, variant, port, apiKey),
         cwd: this.store.dir(training.id),
         onOutput: (chunk) => {
           session.output = tailText(session.output + chunk, ERROR_CHARS);
@@ -68,7 +71,8 @@ export class ModelServer {
       });
       // Stopped while it was being set up.
       if (session.ended) session.process.stop();
-      await this.waitUntilReady(session, port);
+      await this.waitUntilReady(session, port, apiKey);
+      if (session.ended) throw new Error(session.ended);
       session.served = { ...session.served, status: 'ready' };
       this.onChanged();
       return session.served;
@@ -85,27 +89,14 @@ export class ModelServer {
     if (this.session) this.close(this.session);
   }
 
-  private serverArgs(training: Training, variant: ModelVariant, port: number): string[] {
-    return [
-      '--model', training.baseModel,
-      ...(variant === 'trained' ? ['--adapter-path', this.store.adapterDir(training.id)] : []),
-      '--host', '127.0.0.1',
-      '--port', String(port),
-      // The default cuts replies off at 512 tokens.
-      '--max-tokens', String(SERVED_MODEL_MAX_OUTPUT),
-      // Thinking models can repeat themselves forever at the default temperature of 0.
-      '--temp', '0.6',
-      '--top-p', '0.95',
-    ];
-  }
-
   /** Asks for one token, since the server accepts connections before its model has loaded. */
-  private async waitUntilReady(session: Session, port: number): Promise<void> {
+  private async waitUntilReady(session: Session, port: number, apiKey: string): Promise<void> {
     for (;;) {
       if (session.ended) throw new Error(session.ended);
       const response = await fetch(`http://127.0.0.1:${port}/v1/chat/completions`, {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: { 'content-type': 'application/json', ...(apiKey ? { authorization: `Bearer ${apiKey}` } : {}) },
+        signal: AbortSignal.timeout(60_000),
         body: JSON.stringify({ model: 'default_model', messages: [{ role: 'user', content: 'Hi' }], max_tokens: 1 }),
       }).catch(() => null);
       if (response?.ok) return;
