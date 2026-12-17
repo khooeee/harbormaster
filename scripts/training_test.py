@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src/main/training/worker"))
 import remote
+import rlvr_score
 import train
 
 
@@ -64,6 +65,28 @@ class ReplyTest(unittest.TestCase):
             train.encode(row, Tokenizer(), 5)
 
 
+class RewardTest(unittest.TestCase):
+    def test_advantages_favor_the_better_attempt(self):
+        scaled, reward, passed = rlvr_score.advantages([0, 1, 1, 1], 2)
+        self.assertAlmostEqual(reward, 0.75)
+        self.assertAlmostEqual(passed, 0.75)
+        self.assertLess(scaled[0], 0)
+        self.assertGreater(scaled[1], 0)
+
+    def test_mask_marks_assistant_tokens_only(self):
+        # Tokens 2 and 3 are the reply, so the positions that predict them are 1 and 2.
+        self.assertEqual(rlvr_score.mask_from_spans(6, [(2, 4)]), [0.0, 1.0, 1.0, 0.0, 0.0])
+
+    def test_unscored_attempt_is_skipped(self):
+        self.assertIsNone(rlvr_score.attempt_from({"verifier_result": {"rewards": {}}}))
+        parsed = rlvr_score.attempt_from({
+            "verifier_result": {"rewards": {"reward": 1}},
+            "agent_result": {"metadata": {"all_messages": [{"role": "assistant", "content": "ok"}]}},
+        })
+        self.assertEqual(parsed["reward"], 1.0)
+        self.assertEqual(parsed["messages"][0]["content"], "ok")
+
+
 class RemoteTest(unittest.TestCase):
     def setUp(self):
         self.root = tempfile.TemporaryDirectory()
@@ -114,6 +137,13 @@ class RemoteTest(unittest.TestCase):
         self.assertEqual(json.loads(self.command("status"))["status"], "error")
         self.folder.mkdir()
         self.assertEqual(json.loads(self.command("status"))["status"], "error")
+
+    def test_rlvr_refuses_an_unexpected_script(self):
+        payload = json.dumps({"kind": "rlvr", "scripts": {"evil.py": "print(1)"}, "score": "x"}).encode() + b"\n"
+        with patch.object(remote, "check"), patch.object(sys, "stdin") as source:
+            source.buffer = io.BytesIO(payload)
+            with self.assertRaises(ValueError):
+                self.command("start")
 
     def test_only_an_opaque_job_id_can_select_a_directory(self):
         self.key = ".."

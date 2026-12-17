@@ -26,7 +26,7 @@ Electron app for running Harbor benchmarks and inspecting saved job results.
 - `src/main/datasets/` — dataset and task discovery under `datasets/` (task.toml/dataset.toml scanning), short-lived `harbor` CLI commands (init/add/remove/sync), and dataset folder deletion (`deleteDataset.ts`, `datasets/` only).
 - `~/skipper/trainings/` — each training has `training.json`, examples in `data/`, `train.log`, the trained model in `adapters/`, and saved conversations in `chats/`.
 - `src/main/chat/` — saves and resumes chats, streams replies through the local model server, and handles `window.chat` requests from `src/shared/chatApi.ts`. Tests are in `src/main/chat.test.ts`.
-- `src/main/training/` — SFT with Unsloth. `readAttempts.ts` turns saved runs into examples. `TrainingRunner.ts` runs `worker/train.py` through `uv` on this Mac or this Linux GPU. `RemoteJobs.ts` and `worker/remote.py` run that same script over SSH. `ModelServer.ts` serves the result behind `startModelProxy.ts` (MLX-LM on Mac, vLLM on CUDA) so Harbor and chat can use it. Older trainings still load with MLX-LM.
+- `src/main/training/` — SFT with Unsloth, and RLVR. `readAttempts.ts` turns saved runs into examples. `TrainingRunner.ts` runs `worker/train.py` through `uv` on this Mac or this Linux GPU. `startRlvr.ts` starts RLVR instead: on a Mac, `worker/rlvr_mac.py` serves the model, runs fresh Harbor attempts, and takes a GRPO step; on a Linux GPU or over SSH, `worker/rlvr_cuda.py` runs vLLM, OpenEnv Harbor, and TRL. `RemoteJobs.ts` and `worker/remote.py` run the same scripts over SSH. `ModelServer.ts` serves the result behind `startModelProxy.ts` (MLX-LM on Mac, vLLM on CUDA) so Harbor and chat can use it. Older trainings still load with MLX-LM.
 - `src/main/registry/` — public dataset list from Harbor Hub (cached), and a dataset's versions from the Hub or the legacy registry.
 - `src/main/settings.ts`, `src/main/ephemeral.ts`, `src/main/paths.ts` — persisted app settings, ephemeral UI state (`ephemeral.json`), and the data folder paths.
 - `src/main/prepareDataFolder.ts` — starts `~/skipper/datasets` with a copy of the samples on first launch.
@@ -48,7 +48,7 @@ Electron app for running Harbor benchmarks and inspecting saved job results.
 - `src/renderer/features/job/` — job header, task table, and trial inspector.
 - `src/renderer/features/trial/` — trajectory, verifier, terminal, and log viewers.
 - `src/renderer/features/run/` — run form, its dataset version picker, and run status cards.
-- `src/renderer/features/training/` — new training page, training page with its loss chart, and testing the result. The sidebar list is `features/sidebar/TrainingList.tsx`.
+- `src/renderer/features/training/` — new training page (SFT or RLVR), training page with its loss or reward chart, and testing the result. The sidebar list is `features/sidebar/TrainingList.tsx`.
 - `src/renderer/features/chat/` — the Chats list and model picker on a training, the conversation page and its styles.
 - `src/renderer/features/registry/` — registry dataset browser shown in the run form.
 - `src/renderer/features/dataset/` — dataset page (Runs and Tasks tabs), new dataset/task form, and Harbor CLI actions.
@@ -62,4 +62,4 @@ Electron app for running Harbor benchmarks and inspecting saved job results.
 - Do not commit `samples/*/jobs/` or anything under `datasets/`; they are local Harbor output.
 - The app reads Harbor job folders directly; it does not require `harbor view` or a Python server for results.
 - Training reads the exact conversation that `store_all_messages` saves in a trial's `result.json`, plus the thinking and token counts in `trajectory.json`. Only `terminus-2` writes both.
-- `parseTrainingLog.ts` reads Unsloth's `Skipper <step> train|val <loss>` lines and the older MLX-LM table. Check it when the worker's progress lines change. The trainer versions are pinned in `worker/train.py` and `src/shared/serverArgs.ts`.
+- `parseTrainingLog.ts` reads Unsloth's `Skipper <step> train|val <loss>` lines, RLVR's `Skipper <step> reward <reward> pass <rate>` and `Skipper <step> held <rate>` lines, and the older MLX-LM table. Check it when the worker's progress lines change. The trainer versions are pinned in `worker/train.py`, `worker/rlvr_mac.py`, `worker/rlvr_cuda.py`, and `src/shared/serverArgs.ts`.

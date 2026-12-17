@@ -1,6 +1,8 @@
-import type { TrainingDataset } from './training';
+import type { RlvrOptions } from './rlvr';
+import type { TrainingDataset, TrainingMethod } from './training';
 
 export interface TrainingRequest {
+  method?: TrainingMethod;
   name: string;
   host?: string;
   baseModel: string;
@@ -8,6 +10,7 @@ export interface TrainingRequest {
   datasets: TrainingDataset[];
   /** Times to go through all the examples. */
   passes: number;
-  /** Examples longer than this are left out. */
+  /** Examples longer than this are left out. Supervised only. */
   maxTokens: number;
+  rlvr?: RlvrOptions;
 }

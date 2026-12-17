@@ -14,6 +14,7 @@ import type { RemoteJobs } from './RemoteJobs';
 import { checkHost, ssh } from './ssh';
 import script from './worker/train.py?raw';
 import type { TrainingStore } from './TrainingStore';
+import { prepareRlvr, removeArchives, trainingId } from './startRlvr';
 import { writeTrainingData } from './writeTrainingData';
 
 const NOTIFY_EVERY_MS = 500;
@@ -41,6 +42,7 @@ export class TrainingRunner {
   }
 
   async start(request: TrainingRequest): Promise<Training> {
+    if (request.method === 'rlvr') return this.startRlvr(request);
     if (this.active) throw new Error('Another training is running. Stop it or wait for it to finish.');
     const id = datasetSlug(request.name.trim().replaceAll('@', '-'));
     const active = { id, process: null as ToolProcess | null, stopRequested: false };
@@ -95,6 +97,54 @@ export class TrainingRunner {
     }
   }
 
+  private async startRlvr(request: TrainingRequest): Promise<Training> {
+    if (this.active) throw new Error('Another training is running. Stop it or wait for it to finish.');
+    const id = trainingId(request.name);
+    const active = { id, process: null as ToolProcess | null, stopRequested: false };
+    this.active = active;
+    let created = false;
+    try {
+      const host = request.host;
+      if (host) {
+        await this.remote.requireHost(host);
+        await checkHost(host);
+      }
+      const { device, problem } = host ? { device: 'cuda' as const, problem: null } : await localDevice();
+      if (problem || !device) throw new Error(problem ?? 'No training device.');
+      if ((await this.store.list()).some((item) => item.remote && item.status === 'running')) {
+        throw new Error('A remote training is still active.');
+      }
+      if (await this.store.exists(id)) throw new Error(`A training named ${id} already exists.`);
+      created = true;
+      const prepared = await prepareRlvr(this.store, request, device, id);
+      const training: Training = {
+        ...prepared.training,
+        remote: host ? { host, key: randomUUID().replaceAll('-', '') } : undefined,
+      };
+      await this.store.write(training);
+      if (training.remote) {
+        try {
+          await this.remote.launchRlvr(training, {
+            scripts: prepared.scripts, score: prepared.score, config: prepared.config,
+            dataset: prepared.datasetArchive, adapter: prepared.adapterArchive,
+          });
+        } finally {
+          await removeArchives(prepared);
+        }
+        this.active = null;
+      } else {
+        active.process = await this.launch(training, [], active, { name: prepared.entry, source: prepared.source });
+        if (active.stopRequested) active.process.stop();
+      }
+      this.onChanged();
+      return training;
+    } catch (error) {
+      this.active = null;
+      if (created) await this.store.remove(id);
+      throw error;
+    }
+  }
+
   async stop(id: string): Promise<void> {
     if (this.active?.id !== id) {
       const training = await this.store.read(id);
@@ -112,11 +162,16 @@ export class TrainingRunner {
     if (this.active) void this.stop(this.active.id);
   }
 
-  private async launch(training: Training, args: string[], active: { stopRequested: boolean }): Promise<ToolProcess> {
-    await writeFile(path.join(this.store.dir(training.id), 'train.py'), script, { mode: 0o600 });
+  private async launch(
+    training: Training,
+    args: string[],
+    active: { stopRequested: boolean },
+    entry: { name: string; source: string } = { name: 'train.py', source: script },
+  ): Promise<ToolProcess> {
+    await writeFile(path.join(this.store.dir(training.id), entry.name), entry.source, { mode: 0o600 });
     const log = createWriteStream(this.store.logPath(training.id));
     return spawnTool({
-      args: ['run', '--no-project', '--script', 'train.py', ...args],
+      args: ['run', '--no-project', '--script', entry.name, ...args],
       cwd: this.store.dir(training.id),
       onOutput: (chunk) => {
         log.write(chunk);
