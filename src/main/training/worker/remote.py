@@ -44,11 +44,16 @@ def terminate(process):
             process.wait()
 
 
-def supervise(args):
+def saved_adapter():
+    folder = Path("adapters")
+    return (folder / "adapter_model.safetensors").is_file() or (folder / "adapters.safetensors").is_file()
+
+
+def supervise(args, script="train.py"):
     """The session leader owns the lock until the result is durable, even if SSH disconnects."""
     status = "error"
     try:
-        with subprocess.Popen(["uv", "run", "--no-project", "--script", "train.py", *args],
+        with subprocess.Popen(["uv", "run", "--no-project", "--script", script, *args],
                               start_new_session=True) as process:
             while process.poll() is None:
                 if STOP.exists():
@@ -60,7 +65,7 @@ def supervise(args):
                 except subprocess.TimeoutExpired:
                     pass
             if process.returncode == 0 and status != "stopped":
-                if not Path("adapters/adapter_model.safetensors").is_file():
+                if not saved_adapter():
                     raise RuntimeError("No adapter was saved.")
                 status = "finished"
     except Exception:
@@ -80,9 +85,46 @@ def receive(name, size):
             size -= len(chunk)
 
 
+def launch_rlvr(folder, request):
+    scripts = request.get("scripts")
+    if not isinstance(scripts, dict) or any(not re.fullmatch(r"rlvr(_[a-z]+)?\.py", name) for name in scripts):
+        raise ValueError("Unexpected worker script.")
+    if not isinstance(request.get("score"), str):
+        raise ValueError("Missing score helper.")
+    if not shutil.which("docker"):
+        raise RuntimeError("Install Docker on the SSH machine. RLVR runs each task in a container.")
+    folder.mkdir(parents=True)
+    os.chdir(folder)
+    with open("lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        for name, text in scripts.items():
+            Path(name).write_text(text)
+        Path("rlvr_score.py").write_text(request["score"])
+        Path("rlvr.json").write_text(json.dumps(request["config"]))
+        if request.get("dataset"):
+            receive("dataset.tgz", int(request["dataset"]))
+            Path("dataset").mkdir()
+            subprocess.check_call(["tar", "-xzf", "dataset.tgz", "-C", "dataset"])
+        if request.get("adapter"):
+            Path("start-adapter").mkdir()
+            receive("adapter.tgz", int(request["adapter"]))
+            subprocess.check_call(["tar", "-xzf", "adapter.tgz", "-C", "start-adapter"])
+        with LOG.open("ab") as output, open(os.devnull) as empty:
+            if os.fork() == 0:
+                os.setsid()
+                os.dup2(empty.fileno(), 0)
+                os.dup2(output.fileno(), 1)
+                os.dup2(output.fileno(), 2)
+                supervise([], "rlvr_cuda.py")
+                os._exit(0)
+
+
 def launch(folder):
     check()
     request = json.loads(sys.stdin.buffer.readline())
+    if request.get("kind") == "rlvr":
+        launch_rlvr(folder, request)
+        return
     folder.mkdir(parents=True)
     os.chdir(folder)
     with open("lock", "w") as lock:

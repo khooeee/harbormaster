@@ -3,7 +3,8 @@ import path from 'node:path';
 import type { Training, TrainingDetail } from '../../shared/training';
 import type { RemoteJob } from '../../shared/trainingTarget';
 import type { SettingsStore } from '../settings';
-import { checkHost, ssh, upload } from './ssh';
+import type { RlvrConfig } from '../../shared/rlvr';
+import { checkHost, ssh, upload, uploadRlvr } from './ssh';
 import type { TrainingStore } from './TrainingStore';
 
 const REFRESH_MS = 3_000;
@@ -45,6 +46,24 @@ export class RemoteJobs {
       await ssh(job, 'start', { input: upload(this.store.dataDir(training.id), args) });
     } catch (error) {
       // The connection may have dropped after the worker started. Keep its key and reconcile.
+      const message = (error as Error).message;
+      this.errors.set(job.key, message);
+      await appendFile(this.store.logPath(training.id), '').catch(() => {});
+      console.warn('[training] Checking remote launch:', message);
+    }
+    void this.refresh(training, job);
+  }
+
+  /** Same reconnect behavior as supervised training. The payload is the dataset, not saved examples. */
+  async launchRlvr(
+    training: Training,
+    body: { scripts: Record<string, string>; score: string; config: RlvrConfig; dataset: string | null; adapter: string | null },
+  ): Promise<void> {
+    const job = training.remote!;
+    this.watching.add(job.key);
+    try {
+      await ssh(job, 'start', { input: uploadRlvr(body) });
+    } catch (error) {
       const message = (error as Error).message;
       this.errors.set(job.key, message);
       await appendFile(this.store.logPath(training.id), '').catch(() => {});

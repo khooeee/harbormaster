@@ -3,6 +3,7 @@ import { createReadStream, createWriteStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
+import type { RlvrConfig } from '../../shared/rlvr';
 import { sshArgs, type Action } from '../../shared/sshArgs';
 import type { RemoteJob } from '../../shared/trainingTarget';
 import { shellEnv } from '../shellEnv/shellEnv';
@@ -16,6 +17,23 @@ export async function* upload(dir: string, args: string[]) {
   yield Buffer.from(JSON.stringify({ script, args, train: (await stat(train)).size, valid: (await stat(valid)).size }) + '\n');
   yield* createReadStream(train);
   yield* createReadStream(valid);
+}
+
+/** The dataset and, when continuing, its adapter. The worker extracts them on the SSH machine. */
+export async function* uploadRlvr(body: {
+  scripts: Record<string, string>;
+  score: string;
+  config: RlvrConfig;
+  dataset: string | null;
+  adapter: string | null;
+}) {
+  const dataset = body.dataset ? (await stat(body.dataset)).size : 0;
+  const adapter = body.adapter ? (await stat(body.adapter)).size : 0;
+  yield Buffer.from(JSON.stringify({
+    kind: 'rlvr', scripts: body.scripts, score: body.score, config: body.config, dataset, adapter,
+  }) + '\n');
+  if (body.dataset) yield* createReadStream(body.dataset);
+  if (body.adapter) yield* createReadStream(body.adapter);
 }
 
 export async function ssh(

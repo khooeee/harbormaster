@@ -62,9 +62,9 @@ export class TrainingStore {
     const training = await this.read(id);
     if (!training) return null;
     const [log, hasModel] = await Promise.all([readTextFile(this.logPath(id)), this.hasModel(id)]);
-    const { text, train, heldBack } = parseTrainingLog(log ?? '');
+    const { text, train, heldBack, rewards, heldPass } = parseTrainingLog(log ?? '');
     return {
-      ...training, train, heldBack, log: tailText(text, LOG_LIMIT),
+      ...training, train, heldBack, rewards, heldPass, log: tailText(text, LOG_LIMIT),
       hasModel: training.remote ? training.status === 'finished' : hasModel,
       downloaded: !!training.remote && hasModel,
     };

@@ -19,6 +19,13 @@ test('reads both losses from the trainer output', () => {
   assert.deepEqual(train, [{ step: 2, loss: 3.141 }, { step: 8, loss: 2.924 }]);
 });
 
+test('reads RLVR reward and held-back pass rate', () => {
+  const { rewards, heldPass, train } = parseTrainingLog('Skipper 2 reward 0.250000 pass 0.250000\nSkipper 2 held 0.500000\n');
+  assert.deepEqual(rewards, [{ step: 2, reward: 0.25, pass: 0.25 }]);
+  assert.deepEqual(heldPass, [{ step: 2, pass: 0.5 }]);
+  assert.deepEqual(train, []);
+});
+
 test('drops colors and earlier progress bar states from the log', () => {
   const { text } = parseTrainingLog(LOG);
   assert.ok(!text.includes('\u001b'));

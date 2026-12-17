@@ -54,16 +54,21 @@ export function TrainingPage({
   if (training === null) return <div className="empty"><p>This training is no longer on disk.</p></div>;
 
   const running = training.status === 'running';
-  const step = training.train.at(-1)?.step ?? 0;
-  const measured = training.train.length + training.heldBack.length > 0;
+  const rlvr = training.method === 'rlvr';
+  const step = (rlvr ? training.rewards.at(-1)?.step : training.train.at(-1)?.step) ?? 0;
+  const measured = rlvr ? training.rewards.length + training.heldPass.length > 0 : training.train.length + training.heldBack.length > 0;
+  const engine = rlvr ? (training.device === 'cuda' ? 'TRL' : 'Unsloth') : (training.device ? 'Unsloth' : 'MLX-LM');
+  const where = training.remote?.host ?? (training.device === 'cuda' ? 'Linux GPU' : 'Mac');
   return (
     <div className="dataset-page">
       <header className="job-header">
         <div>
           <h2>{training.id} <span className={`badge status-${training.status}`}>{training.status}</span></h2>
-          <p className="muted">{training.device ? 'Unsloth' : 'MLX-LM'} · {training.remote?.host ?? (training.device === 'cuda' ? 'Linux GPU' : 'Mac')} · {training.baseModel} · {formatDateTime(training.createdAt)}</p>
+          <p className="muted">{engine} · {where} · {training.baseModel} · {formatDateTime(training.createdAt)}</p>
           <p className="muted">
-            {training.attempts.toLocaleString()} passing attempts · {training.examples.toLocaleString()} examples · {training.heldBackTasks} {training.heldBackTasks === 1 ? 'task' : 'tasks'} held back · from {training.datasets.map((dataset) => dataset.name).join(', ')}
+            {rlvr
+              ? `${training.attempts} attempts per task · ${training.examples} training tasks · ${training.heldBackTasks} held back · ${training.maxTurns ?? 8} turns · ${training.datasets.map((dataset) => dataset.name).join(', ')}`
+              : `${training.attempts.toLocaleString()} passing attempts · ${training.examples.toLocaleString()} examples · ${training.heldBackTasks} ${training.heldBackTasks === 1 ? 'task' : 'tasks'} held back · from ${training.datasets.map((dataset) => dataset.name).join(', ')}`}
           </p>
         </div>
         <div className="score-block">
@@ -78,7 +83,18 @@ export function TrainingPage({
       {training.connectionError && <p className="warning">Reconnecting to {training.remote?.host}… {training.connectionError}</p>}
       {training.error && <p className="error">{training.error}</p>}
       {running && !training.connectionError && !measured && <p className="muted">Getting ready. The first training downloads the trainer and the base model, which can take a while.</p>}
-      {measured && <LossChart train={training.train} heldBack={training.heldBack} steps={training.steps} />}
+      {measured && (rlvr
+        ? <LossChart
+            heading="Reward"
+            blurb="Average verifier score. Higher is better."
+            trainName="Reward"
+            heldName="Held-back pass rate"
+            train={training.rewards.map((point) => ({ step: point.step, loss: point.reward }))}
+            heldBack={training.heldPass.map((point) => ({ step: point.step, loss: point.pass }))}
+            steps={training.steps}
+          />
+        : <LossChart train={training.train} heldBack={training.heldBack} steps={training.steps} />)}
+      {rlvr && training.device === 'cuda' && <p className="muted">Held-back tasks are left out of training. Use Test to measure them.</p>}
       {training.status === 'stopped' && (
         <p className="muted">{training.hasModel ? 'Stopped early. You can still test the last saved model.' : 'Stopped before a model was saved.'}</p>
       )}

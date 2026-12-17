@@ -8,13 +8,24 @@ const HEIGHT = 220;
 const MARGIN = { top: 12, right: 16, bottom: 24, left: 40 };
 const TOOLTIP_WIDTH = 190;
 
-/** Both losses over the training, with the values under the pointer. */
-export function LossChart({ train, heldBack, steps }: { train: LossPoint[]; heldBack: LossPoint[]; steps: number }) {
+/** Both series over the training, with the values under the pointer. Loss and reward share the chart. */
+export function LossChart({
+  train, heldBack, steps, heading = 'Loss', blurb = 'How far off the model still is. Lower is better.',
+  trainName = 'Training tasks', heldName = 'Held-back tasks',
+}: {
+  train: LossPoint[];
+  heldBack: LossPoint[];
+  steps: number;
+  heading?: string;
+  blurb?: string;
+  trainName?: string;
+  heldName?: string;
+}) {
   const { ref, width } = useElementWidth<HTMLDivElement>();
   const [hovered, setHovered] = useState<number | null>(null);
   const series = [
-    { name: 'Training tasks', className: 'series-train', points: train },
-    { name: 'Held-back tasks', className: 'series-held-back', points: heldBack },
+    { name: trainName, className: 'series-train', points: train },
+    { name: heldName, className: 'series-held-back', points: heldBack },
   ];
   const measured = [...new Set([...train, ...heldBack].map((point) => point.step))].sort((a, b) => a - b);
   const yTicks = niceTicks(Math.max(...[...train, ...heldBack].map((point) => point.loss)), 4);
@@ -31,15 +42,15 @@ export function LossChart({ train, heldBack, steps }: { train: LossPoint[]; held
   return (
     <figure className="loss-chart">
       <figcaption>
-        <strong>Loss</strong>
-        <span className="muted">How far off the model still is. Lower is better.</span>
+        <strong>{heading}</strong>
+        <span className="muted">{blurb}</span>
         <span className="loss-legend">
           {series.map((line) => <span key={line.name}><i className={`line-key ${line.className}`} />{line.name}</span>)}
         </span>
       </figcaption>
       <div className="loss-plot" ref={ref}>
         {width > 0 && (
-          <svg width={width} height={HEIGHT} role="img" aria-label="Loss by training step" onPointerMove={hover} onPointerLeave={() => setHovered(null)}>
+          <svg width={width} height={HEIGHT} role="img" aria-label={`${heading} by training step`} onPointerMove={hover} onPointerLeave={() => setHovered(null)}>
             {yTicks.map((tick) => (
               <g key={tick}>
                 <line className="grid" x1={MARGIN.left} x2={right} y1={y(tick)} y2={y(tick)} />
