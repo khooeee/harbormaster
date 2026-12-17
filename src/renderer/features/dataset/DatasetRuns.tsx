@@ -14,11 +14,13 @@ function shortVersion(version: string | null): string {
 /** Compares every saved run of a dataset, with logs for runs started this session. */
 export function DatasetRuns({
   group,
+  onNewRun,
   onOpenJob,
   onStop,
   onDeleteJob,
 }: {
   group: DatasetGroup;
+  onNewRun: () => void;
   onOpenJob: (path: string) => void;
   onStop: (id: string) => Promise<void>;
   onDeleteJob: (job: JobSummary) => void;
@@ -27,6 +29,9 @@ export function DatasetRuns({
   const { jobs, runs } = group;
   return (
     <>
+      <div className="form-actions">
+        <button className="primary" onClick={onNewRun}>New run</button>
+      </div>
       {jobs.length > 0 ? (
         <section className="task-table">
           <table>
