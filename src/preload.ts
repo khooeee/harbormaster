@@ -1,4 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron';
+import type { ChatApi } from './shared/chatApi';
 import type { HarborApi } from './shared/harborApi';
 import type { HarborEvents } from './shared/harborEvents';
 import type { Theme } from './shared/settings';
@@ -64,5 +65,17 @@ const training: TrainingApi = {
   onChanged: (cb) => subscribe('training:changed', () => cb()),
 };
 
+const chat: ChatApi = {
+  list: (trainingId) => ipcRenderer.invoke('chat:list', trainingId),
+  get: (target) => ipcRenderer.invoke('chat:get', target),
+  rename: (target, title) => ipcRenderer.invoke('chat:rename', target, title),
+  remove: (target) => ipcRenderer.invoke('chat:remove', target),
+  send: (target, text) => ipcRenderer.invoke('chat:send', target, text),
+  stop: (id) => ipcRenderer.invoke('chat:stop', id),
+  onChanged: (cb) => subscribe('chat:changed', cb),
+  onChunk: (cb) => subscribe('chat:chunk', cb),
+};
+
+contextBridge.exposeInMainWorld('chat', chat);
 contextBridge.exposeInMainWorld('harbor', api);
 contextBridge.exposeInMainWorld('training', training);

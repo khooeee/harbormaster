@@ -1,10 +1,12 @@
 import { useMemo } from 'react';
+import type { ChatTarget } from '../shared/chat';
 import { datasetKey } from '../shared/datasetKey';
 import { groupByDataset } from '../shared/groupByDataset';
 import type { JobSummary } from '../shared/jobSummary';
 import { runLabel } from '../shared/runLabel';
 import type { RunPreset } from '../shared/runPreset';
 import type { RunRequest } from '../shared/runRequest';
+import { ChatPage } from './features/chat/ChatPage';
 import { DatasetPage } from './features/dataset/DatasetPage';
 import { NewDatasetPage } from './features/dataset/NewDatasetPage';
 import { HistoryBar } from './features/history/HistoryBar';
@@ -43,6 +45,12 @@ export function App() {
   const openJob = (path: string) => visit({ kind: 'job', path });
   const openNewRun = (key: string | null, preset?: RunPreset) => visit({ kind: 'new-run', key, preset });
   const openTraining = (id: string) => visit({ kind: 'training', id });
+  const openChat = (target: ChatTarget) => visit({ kind: 'chat', target });
+  const deleteTraining = async (id: string) => {
+    if (await window.training.remove(id)) {
+      forget((page) => (page.kind === 'training' && page.id === id) || (page.kind === 'chat' && page.target.trainingId === id));
+    }
+  };
 
   const startRun = async (request: RunRequest) => {
     const run = await window.harbor.startRun(request);
@@ -93,6 +101,17 @@ export function App() {
     if (view?.kind === 'new-training') {
       return <NewTrainingPage groups={groups} trainings={trainings} onStarted={openTraining} />;
     }
+    if (view?.kind === 'chat') {
+      return (
+        <ChatPage
+          key={view.target.id}
+          target={view.target}
+          served={served}
+          onOpenTraining={openTraining}
+          onNew={() => openChat({ ...view.target, id: crypto.randomUUID() })}
+        />
+      );
+    }
     if (view?.kind === 'training') {
       return (
         <TrainingPage
@@ -103,6 +122,8 @@ export function App() {
           served={served}
           onTest={openNewRun}
           onOpenJob={openJob}
+          onOpenChat={openChat}
+          onChatDeleted={(id) => forget((page) => page.kind === 'chat' && page.target.id === id)}
         />
       );
     }
@@ -159,10 +180,10 @@ export function App() {
       >
         <TrainingList
           trainings={trainings}
-          selectedId={view?.kind === 'training' ? view.id : null}
+          selectedId={view?.kind === 'chat' ? view.target.trainingId : view?.kind === 'training' ? view.id : null}
           onOpen={openTraining}
           onNew={() => visit({ kind: 'new-training' })}
-          onDelete={(id) => void window.training.remove(id)}
+          onDelete={(id) => void deleteTraining(id)}
         />
       </DatasetSidebar>
       <PanelResizer width={sidebarWidth} onResize={setSidebarWidth} defaultWidth={SIDEBAR_DEFAULT_WIDTH} />

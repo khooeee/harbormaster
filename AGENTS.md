@@ -24,7 +24,8 @@ Electron app for running Harbor benchmarks and inspecting saved job results.
 - `src/main/harbor/` — Harbor job discovery and parsers for `config.json`, `result.json`, `lock.json`, trial results, trajectories, and log tails. `deleteJobs.ts` guards and removes job folders.
 - `src/main/runner/` — `harbor` CLI resolution and `harbor run` / `harbor jobs resume` / ad-hoc CLI process management.
 - `src/main/datasets/` — dataset and task discovery under `datasets/` (task.toml/dataset.toml scanning), short-lived `harbor` CLI commands (init/add/remove/sync), and dataset folder deletion (`deleteDataset.ts`, `datasets/` only).
-- `~/skipper/trainings/` — one folder per training: `training.json`, the examples in `data/`, `train.log`, and the trained model in `adapters/`.
+- `~/skipper/trainings/` — each training has `training.json`, examples in `data/`, `train.log`, the trained model in `adapters/`, and saved conversations in `chats/`.
+- `src/main/chat/` — saves and resumes chats, streams replies through the local model server, and handles `window.chat` requests from `src/shared/chatApi.ts`. Tests are in `src/main/chat.test.ts`.
 - `src/main/training/` — SFT on this Mac. `readAttempts.ts` turns saved runs into examples, `TrainingRunner.ts` runs `mlx_lm.lora`, `ModelServer.ts` runs a trained or original model behind `startModelProxy.ts` so Harbor can test it, and `spawnMlx.ts` starts both tools through `uv` with a pinned version.
 - `src/main/registry/` — public dataset list from Harbor Hub (cached), and a dataset's versions from the Hub or the legacy registry.
 - `src/main/settings.ts`, `src/main/ephemeral.ts`, `src/main/paths.ts` — persisted app settings, ephemeral UI state (`ephemeral.json`), and the data folder paths.
@@ -48,6 +49,7 @@ Electron app for running Harbor benchmarks and inspecting saved job results.
 - `src/renderer/features/trial/` — trajectory, verifier, terminal, and log viewers.
 - `src/renderer/features/run/` — run form, its dataset version picker, and run status cards.
 - `src/renderer/features/training/` — new training page, training page with its loss chart, and testing the result. The sidebar list is `features/sidebar/TrainingList.tsx`.
+- `src/renderer/features/chat/` — the Chats list and model picker on a training, the conversation page and its styles.
 - `src/renderer/features/registry/` — registry dataset browser shown in the run form.
 - `src/renderer/features/dataset/` — dataset page (Runs and Tasks tabs), new dataset/task form, and Harbor CLI actions.
 - `src/renderer/styles.css` — app styles.

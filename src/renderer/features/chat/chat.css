@@ -1,0 +1,32 @@
+.chat-list { display: grid; gap: 10px; min-width: 0; }
+.chat-list header, .chat-list form, .chat-row { display: flex; align-items: center; gap: 8px; }
+.chat-list h3, .chat-list p { margin: 0; }
+.chat-list select { width: auto; margin-left: 6px; padding: 6px; font-size: 13px; }
+.chat-list ul { margin: 0; padding: 0; list-style: none; overflow: auto; max-height: 320px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel); }
+.chat-list li + li { border-top: 1px solid var(--border); }
+.chat-list form { padding: 6px 10px; }
+.chat-row { width: 100%; font: inherit; padding: 10px 12px; border: 0; border-radius: 0; background: transparent; }
+.chat-row:hover { background: var(--panel-2); }
+.chat-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.chat-row .chat-title { flex: 1; text-align: left; }
+.chat-row time { font-size: 12px; }
+
+.chat-page { display: flex; flex-direction: column; height: 100%; padding: 18px; gap: 14px; }
+.chat-page .job-header > div { min-width: 0; }
+.chat-page .job-header > button { flex: none; }
+.chat-page .breadcrumb button { overflow-wrap: anywhere; }
+.chat-transcript { flex: 1; overflow: auto; border-block: 1px solid var(--border); }
+.chat-transcript .empty { margin: 0; }
+.chat-transcript article { margin: 16px auto; max-width: 800px; padding: 12px 16px; }
+.chat-user { border: 1px solid var(--border); background: var(--panel); border-radius: 12px; }
+.chat-transcript article header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; font-size: 13px; }
+.chat-answer strong { color: var(--accent); }
+.chat-transcript article > div { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+.chat-transcript .copy-button { background: transparent; border-color: transparent; }
+.chat-transcript > button { display: block; margin: 0 auto 16px; }
+.chat-page footer { display: grid; justify-items: start; gap: 10px; width: min(100%, 800px); margin: 0 auto; }
+.chat-page footer p { margin: 0; overflow-wrap: anywhere; max-height: 100px; overflow: auto; }
+.chat-page form { width: 100%; display: flex; align-items: end; gap: 10px; }
+.chat-page textarea { min-height: 56px; max-height: 30vh; background: var(--panel); padding: 12px; }
+.chat-page form button { min-width: 70px; }
+.chat-page button:disabled, .chat-list button:disabled { opacity: 0.5; cursor: default; }

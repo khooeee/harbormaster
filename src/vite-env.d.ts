@@ -1,10 +1,12 @@
 /// <reference types="vite/client" />
 
+import type { ChatApi } from './shared/chatApi';
 import type { HarborApi } from './shared/harborApi';
 import type { TrainingApi } from './shared/trainingApi';
 
 declare global {
   interface Window {
+    chat: ChatApi;
     harbor: HarborApi;
     training: TrainingApi;
   }
