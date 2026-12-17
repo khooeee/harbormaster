@@ -12,6 +12,7 @@ export function DatasetPage({
   runs,
   tab,
   onSelectTab,
+  onNewRun,
   onOpenJob,
   onChanged,
   onStop,
@@ -21,6 +22,7 @@ export function DatasetPage({
   runs: RunState[];
   tab: DatasetTab;
   onSelectTab: (tab: DatasetTab) => void;
+  onNewRun: () => void;
   onOpenJob: (path: string) => void;
   onChanged: () => Promise<unknown>;
   onStop: (id: string) => Promise<void>;
@@ -52,7 +54,7 @@ export function DatasetPage({
         </nav>
       )}
       {!dataset || tab === 'runs' ? (
-        <DatasetRuns group={group} onOpenJob={onOpenJob} onStop={onStop} onDeleteJob={onDeleteJob} />
+        <DatasetRuns group={group} onNewRun={onNewRun} onOpenJob={onOpenJob} onStop={onStop} onDeleteJob={onDeleteJob} />
       ) : (
         <DatasetTasks dataset={dataset} runs={runs} onChanged={onChanged} onStop={onStop} />
       )}

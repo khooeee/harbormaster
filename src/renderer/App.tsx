@@ -129,6 +129,7 @@ export function App() {
           runs={runs}
           tab={view.tab}
           onSelectTab={(tab) => replace({ ...view, tab })}
+          onNewRun={() => openNewRun(group.key)}
           onOpenJob={openJob}
           onChanged={refresh}
           onStop={stopRun}
