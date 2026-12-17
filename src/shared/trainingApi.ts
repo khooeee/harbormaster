@@ -13,7 +13,7 @@ export interface TrainingApi {
   readRuns(jobPaths: string[], maxTokens: number): Promise<TrainingRun[]>;
   start(request: TrainingRequest): Promise<Training>;
   stop(id: string): Promise<void>;
-  remove(id: string): Promise<void>;
+  remove(id: string): Promise<boolean>;
   /** Resolves once the model answers. */
   serve(id: string, variant: ModelVariant): Promise<ServedModel>;
   served(): Promise<ServedModel | null>;

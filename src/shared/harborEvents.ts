@@ -1,3 +1,4 @@
+import type { ChatState } from './chat';
 import type { RunState } from './runState';
 
 export interface HarborEvents {
@@ -5,4 +6,6 @@ export interface HarborEvents {
   'run:state': RunState;
   'jobs:changed': Record<string, never>;
   'training:changed': Record<string, never>;
+  'chat:changed': ChatState;
+  'chat:chunk': { id: string; text: string };
 }

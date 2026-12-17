@@ -45,6 +45,12 @@ Skipper can teach a small model to work like the model behind your passing runs.
 
 The base model can be any MLX model on Hugging Face. On a 32 GB Mac, `mlx-community/Qwen3-4B-4bit` trains in about 9 GB. Qwen3.5 models need far more.
 
+## Chat with a model
+
+Open a training with a saved model. Under **Chats**, choose **Trained model** or **Original model** and click **Chat**. Press Enter to send or Shift+Enter for a new line. **Stop** keeps the reply so far. **New chat** starts a separate conversation with the same model.
+
+Skipper saves chats locally from the first message. Open a saved chat to continue with its model and message history, even after quitting Skipper. Right-click a chat to rename or delete it. Deleting a training also deletes its chats.
+
 ## Sample benchmarks
 
 `samples/` contains runnable Harbor benchmark definitions. The first launch copies them into `~/skipper/datasets`, where they are ordinary datasets you can edit or delete:

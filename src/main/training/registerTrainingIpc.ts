@@ -1,6 +1,7 @@
 import { dialog, ipcMain } from 'electron';
-import { SERVED_MODEL_API_BASE, type ModelVariant } from '../../shared/servedModel';
+import { SERVED_MODEL_API_BASE, type ModelVariant, type ServedModel } from '../../shared/servedModel';
 import type { TrainingRequest } from '../../shared/trainingRequest';
+import { registerChatIpc } from '../chat/registerChatIpc';
 import type { HarborRunner } from '../runner/HarborRunner';
 import { isPortOpen } from './isPortOpen';
 import type { ModelServer } from './ModelServer';
@@ -25,9 +26,14 @@ export function registerTrainingIpc({
   runner: HarborRunner;
   notifyChanged: () => void;
 }): void {
-  const assertModelIdle = () => {
+  const assertNotTesting = () => {
     const testing = runner.list().some((run) => run.status === 'running' && run.command.includes(`api_base=${SERVED_MODEL_API_BASE}`));
     if (testing) throw new Error('A run is still testing a model. Stop it or wait for it to finish.');
+  };
+  const chats = registerChatIpc(store, modelServer, assertNotTesting);
+  const assertModelIdle = () => {
+    assertNotTesting();
+    chats.assertIdle();
   };
 
   ipcMain.handle('training:list', async () => (await store.list()).map((training) => trainer.current(training)));
@@ -51,7 +57,7 @@ export function registerTrainingIpc({
   ipcMain.handle('training:remove', async (_event, id: string) => {
     try {
       const training = await store.read(id);
-      if (!training) return;
+      if (!training) return true;
       if (trainer.current(training).status === 'running') throw new Error('This training is still running. Stop it first.');
       const isServed = modelServer.served()?.trainingId === id;
       if (isServed) assertModelIdle();
@@ -61,27 +67,47 @@ export function registerTrainingIpc({
         defaultId: 1,
         cancelId: 1,
         message: `Delete training ${id}?`,
-        detail: 'This permanently deletes its trained model. Runs that tested it are kept.',
+        detail: 'This permanently deletes its trained model and saved chats. Runs that tested it are kept.',
       });
-      if (confirmed.response !== 0) return;
-      if (isServed) modelServer.stop();
+      if (confirmed.response !== 0) return false;
+      if (modelServer.served()?.trainingId === id) {
+        assertModelIdle();
+        modelServer.stop();
+      }
       await store.remove(id);
       notifyChanged();
+      return true;
     } catch (error) {
       await dialog.showMessageBox({ type: 'error', message: 'Delete failed', detail: error instanceof Error ? error.message : String(error) });
+      return false;
     }
   });
 
-  ipcMain.handle('training:serve', async (_event, id: string, variant: ModelVariant) => {
-    const served = modelServer.served();
-    if (served?.trainingId === id && served.variant === variant && served.status === 'ready') return served;
+  const startModel = async (id: string, variant: ModelVariant) => {
     const problem = await trainingProblem();
     if (problem) throw new Error(problem);
-    if (trainer.isRunning()) throw new Error('A training is running. Stop it or wait for it to finish.');
-    assertModelIdle();
     const training = await store.read(id);
     if (!training) throw new Error('This training is no longer on disk.');
+    if (variant !== 'trained' && variant !== 'original') throw new Error('Unknown model.');
+    if (trainer.isRunning()) throw new Error('A training is running. Stop it or wait for it to finish.');
+    assertModelIdle();
     return modelServer.start(training, variant);
+  };
+  // A chat may be reopened while the model is still loading.
+  let loading: { id: string; variant: ModelVariant; promise: Promise<ServedModel> } | null = null;
+  ipcMain.handle('training:serve', async (_event, id: string, variant: ModelVariant) => {
+    if (loading) {
+      if (loading.id === id && loading.variant === variant) return loading.promise;
+      throw new Error('Another model is starting. Wait for it to finish.');
+    }
+    const served = modelServer.served();
+    if (served?.trainingId === id && served.variant === variant && served.status === 'ready') return served;
+    loading = { id, variant, promise: startModel(id, variant) };
+    try {
+      return await loading.promise;
+    } finally {
+      loading = null;
+    }
   });
   ipcMain.handle('training:served', () => modelServer.served());
   ipcMain.handle('training:stopServing', () => {

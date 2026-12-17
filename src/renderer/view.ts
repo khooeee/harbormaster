@@ -1,3 +1,4 @@
+import type { ChatTarget } from '../shared/chat';
 import type { RunPreset } from '../shared/runPreset';
 
 export type DatasetTab = 'runs' | 'tasks';
@@ -10,4 +11,5 @@ export type View =
   | { kind: 'new-run'; key: string | null; preset?: RunPreset }
   | { kind: 'new-dataset' }
   | { kind: 'training'; id: string }
+  | { kind: 'chat'; target: ChatTarget }
   | { kind: 'new-training' };

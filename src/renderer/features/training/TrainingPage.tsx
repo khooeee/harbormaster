@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
+import type { ChatTarget } from '../../../shared/chat';
 import type { DatasetGroup } from '../../../shared/datasetGroup';
 import { formatDateTime } from '../../../shared/formatDateTime';
 import type { RunPreset } from '../../../shared/runPreset';
 import type { ServedModel } from '../../../shared/servedModel';
 import type { TrainingDetail } from '../../../shared/training';
+import { ChatList } from '../chat/ChatList';
 import { LossChart } from './LossChart';
 import { TestModel } from './TestModel';
 
@@ -14,6 +16,8 @@ export function TrainingPage({
   served,
   onTest,
   onOpenJob,
+  onOpenChat,
+  onChatDeleted,
 }: {
   id: string;
   /** Goes up when the training may have changed. */
@@ -22,6 +26,8 @@ export function TrainingPage({
   served: ServedModel | null;
   onTest: (datasetKey: string, preset: RunPreset) => void;
   onOpenJob: (path: string) => void;
+  onOpenChat: (target: ChatTarget) => void;
+  onChatDeleted: (id: string) => void;
 }) {
   const [training, setTraining] = useState<TrainingDetail | null | undefined>(undefined);
   useEffect(() => {
@@ -62,7 +68,10 @@ export function TrainingPage({
         <p className="muted">{training.hasModel ? 'Stopped early. You can still test the last saved model.' : 'Stopped before a model was saved.'}</p>
       )}
       {!running && training.hasModel && (
-        <TestModel training={training} groups={groups} served={served} onTest={onTest} onOpenJob={onOpenJob} />
+        <>
+          <TestModel training={training} groups={groups} served={served} onTest={onTest} onOpenJob={onOpenJob} />
+          <ChatList trainingId={id} onOpen={onOpenChat} onDeleted={onChatDeleted} />
+        </>
       )}
       <details className="invocation" open={training.status === 'error'}>
         <summary>Log</summary>
