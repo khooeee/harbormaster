@@ -10,7 +10,6 @@ export function DatasetListItem({
   selected,
   datasetsRoot,
   onOpen,
-  onNewRun,
   onDeleteJobs,
   onDeleteDataset,
 }: {
@@ -18,7 +17,6 @@ export function DatasetListItem({
   selected: boolean;
   datasetsRoot: string | null;
   onOpen: () => void;
-  onNewRun: () => void;
   onDeleteJobs: (jobPaths: string[], label: string) => void;
   onDeleteDataset: (dir: string, label: string) => void;
 }) {
@@ -56,7 +54,6 @@ export function DatasetListItem({
           {group.name}
         </button>
         {group.jobs.length > 0 && <span className="muted run-count">{group.jobs.length}</span>}
-        <button className="tree-add" aria-label={`New run of ${group.name}`} title="New run" onClick={onNewRun}>+</button>
       </div>
       {menu && <ContextMenu x={menu.x} y={menu.y} items={menu.items} onClose={closeMenu} />}
     </li>

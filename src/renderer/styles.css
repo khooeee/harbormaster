@@ -126,11 +126,8 @@ body.resizing { cursor: col-resize; user-select: none; }
 .run-count { font-size: 12px; flex: none; }
 .dataset-tree { flex: 1; min-height: 0; overflow: auto; padding: 8px; }
 .dataset-tree button { background: transparent; border-color: transparent; }
-.tree-row { display: flex; align-items: center; gap: 4px; border-radius: 8px; }
+.tree-row { display: flex; align-items: center; gap: 4px; padding-right: 8px; border-radius: 8px; }
 .tree-row:hover, .tree-row.selected, .tree-job:hover, .dataset-tree .tree-job.selected { background: var(--panel-2); }
-.tree-toggle, .tree-add { flex: none; width: 26px; padding: 5px 0; color: var(--muted); }
-.tree-toggle:disabled { cursor: default; }
-.tree-add:hover { color: var(--accent); }
 .tree-name { flex: 1; min-width: 0; padding: 5px 0; text-align: left; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tree-job { display: flex; align-items: center; gap: 8px; width: 100%; padding: 5px 8px; font-size: 13px; }
 .tree-job-name { flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

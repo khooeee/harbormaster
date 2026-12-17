@@ -150,7 +150,7 @@ export function App() {
         datasetsRoot={paths?.datasetsRoot ?? null}
         selectedKey={group?.key ?? null}
         onOpenDataset={openDataset}
-        onNewRun={(key) => openNewRun(key)}
+        onRunFromRegistry={() => openNewRun(null)}
         onNewDataset={() => visit({ kind: 'new-dataset' })}
         onOpenSettings={() => void window.harbor.openSettings()}
         onToggleTheme={toggleTheme}

@@ -11,7 +11,7 @@ export function DatasetSidebar({
   selectedKey,
   datasetsRoot,
   onOpenDataset,
-  onNewRun,
+  onRunFromRegistry,
   onNewDataset,
   onOpenSettings,
   onToggleTheme,
@@ -25,7 +25,7 @@ export function DatasetSidebar({
   selectedKey: string | null;
   datasetsRoot: string | null;
   onOpenDataset: (key: string) => void;
-  onNewRun: (key: string | null) => void;
+  onRunFromRegistry: () => void;
   onNewDataset: () => void;
   onOpenSettings: () => void;
   onToggleTheme: () => void;
@@ -45,7 +45,7 @@ export function DatasetSidebar({
             shortcutKey="n"
             items={[
               { label: 'Create local dataset', onSelect: onNewDataset },
-              { label: 'Run from registry', onSelect: () => onNewRun(null) },
+              { label: 'Run from registry', onSelect: onRunFromRegistry },
             ]}
           />
           <HeaderMenu
@@ -68,7 +68,6 @@ export function DatasetSidebar({
             selected={selectedKey === group.key}
             datasetsRoot={datasetsRoot}
             onOpen={() => onOpenDataset(group.key)}
-            onNewRun={() => onNewRun(group.key)}
             onDeleteJobs={onDeleteJobs}
             onDeleteDataset={onDeleteDataset}
           />
