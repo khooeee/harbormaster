@@ -47,8 +47,10 @@ export function DatasetListItem({
       <div className={`tree-row ${selected ? 'selected' : ''}`} onContextMenu={(event) => openMenu(event, menuItems())}>
         {group.running ? (
           <RunningSpinner />
+        ) : latestStatus ? (
+          <span className={`dot status-${latestStatus}`} role="img" aria-label={latestStatus} />
         ) : (
-          latestStatus && <span className={`dot status-${latestStatus}`} role="img" aria-label={latestStatus} />
+          <span className="dot blank" aria-hidden="true" />
         )}
         <button className="tree-name" title={datasetTooltip(group)} onClick={onOpen}>
           {group.name}
