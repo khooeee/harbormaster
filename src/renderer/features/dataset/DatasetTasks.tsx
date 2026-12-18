@@ -11,11 +11,13 @@ export function DatasetTasks({
   runs,
   onChanged,
   onStop,
+  onOpenTask,
 }: {
   dataset: DatasetSummary;
   runs: RunState[];
   onChanged: () => Promise<unknown>;
   onStop: (id: string) => Promise<void>;
+  onOpenTask: (path: string) => void;
 }) {
   const [detail, setDetail] = useState<DatasetDetail | null>(null);
   const [taskFormOpen, setTaskFormOpen] = useState(false);
@@ -94,10 +96,14 @@ export function DatasetTasks({
           <tbody>
             {detail?.tasks.length === 0 && <tr><td colSpan={3} className="muted">No tasks yet.</td></tr>}
             {detail?.tasks.map((task) => (
-              <tr key={`${task.name}-${task.digest ?? task.path}`}>
+              <tr
+                key={`${task.name}-${task.digest ?? task.path}`}
+                className={task.path ? 'openable' : undefined}
+                onClick={task.path ? () => onOpenTask(task.path!) : undefined}
+              >
                 <td>{task.name}</td>
                 <td className="muted">{task.digest ? `${task.digest.slice(0, 19)}…` : task.path ? 'local' : '—'}</td>
-                <td className="row-actions">
+                <td className="row-actions" onClick={(event) => event.stopPropagation()}>
                   {task.path && <button onClick={() => void guard('check', async () => void (await window.harbor.checkTask(task.path!)))}>Check</button>}
                   {hasManifest && (
                     <button

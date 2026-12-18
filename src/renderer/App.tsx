@@ -15,6 +15,7 @@ import { JobDetailView } from './features/job/JobDetailView';
 import { RunPanel } from './features/run/RunPanel';
 import { DatasetSidebar } from './features/sidebar/DatasetSidebar';
 import { TrainingList } from './features/sidebar/TrainingList';
+import { TaskPage } from './features/task/TaskPage';
 import { NewTrainingPage } from './features/training/NewTrainingPage';
 import { RemoteMachines } from './features/training/RemoteMachines';
 import { TrainingPage } from './features/training/TrainingPage';
@@ -40,12 +41,13 @@ export function App() {
   const { detail, error: detailError } = useJobDetail(view?.kind === 'job' ? view.path : null, refreshKey);
   const group = view?.kind === 'job'
     ? groups.find((candidate) => candidate.jobs.some((job) => job.path === view.path))
-    : view?.kind === 'dataset' || view?.kind === 'new-run'
+    : view?.kind === 'dataset' || view?.kind === 'new-run' || view?.kind === 'task'
       ? groups.find((candidate) => candidate.key === view.key)
       : undefined;
 
   const openDataset = (key: string, tab: DatasetTab = 'runs') => visit({ kind: 'dataset', key, tab });
   const openJob = (path: string) => visit({ kind: 'job', path });
+  const openTask = (key: string, path: string) => visit({ kind: 'task', key, path });
   const openNewRun = (key: string | null, preset?: RunPreset) => visit({ kind: 'new-run', key, preset });
   const openTraining = (id: string) => visit({ kind: 'training', id });
   const openChat = (target: ChatTarget) => visit({ kind: 'chat', target });
@@ -82,7 +84,7 @@ export function App() {
       const deletedKey = groups.find((candidate) => candidate.dataset?.path === dir)?.key;
       forget((page) => {
         if (page.kind === 'job') return !keptJobs.some((job) => job.path === page.path);
-        return (page.kind === 'dataset' || page.kind === 'new-run') && page.key === deletedKey;
+        return (page.kind === 'dataset' || page.kind === 'new-run' || page.kind === 'task') && page.key === deletedKey;
       });
     })().catch(() => {});
   };
@@ -145,6 +147,16 @@ export function App() {
         />
       );
     }
+    if (view?.kind === 'task') {
+      return (
+        <TaskPage
+          key={view.path}
+          path={view.path}
+          datasetName={group?.name ?? null}
+          onOpenDataset={() => openDataset(view.key, 'tasks')}
+        />
+      );
+    }
     if (view && group) {
       return (
         <DatasetPage
@@ -155,6 +167,7 @@ export function App() {
           onSelectTab={(tab) => replace({ ...view, tab })}
           onNewRun={() => openNewRun(group.key)}
           onOpenJob={openJob}
+          onOpenTask={(path) => openTask(group.key, path)}
           onChanged={refresh}
           onStop={stopRun}
           onDeleteJob={deleteJob}

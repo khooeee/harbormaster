@@ -8,6 +8,7 @@ import type { DatasetVersion } from './datasetVersion';
 import type { RegistryDataset } from './registryDataset';
 import type { RunRequest } from './runRequest';
 import type { RunState } from './runState';
+import type { RegistryTasks, TaskDetail, TaskFileText } from './task';
 import type { TrialDetail } from './trialDetail';
 
 export interface HarborApi {
@@ -31,6 +32,10 @@ export interface HarborApi {
   listRegistryDatasets(refresh: boolean): Promise<RegistryDataset[]>;
   listDatasetVersions(dataset: string): Promise<DatasetVersion[]>;
   getDataset(path: string): Promise<DatasetDetail | null>;
+  listRegistryTasks(dataset: string): Promise<RegistryTasks>;
+  downloadRegistryTasks(dataset: string): Promise<RunState>;
+  getTask(taskDir: string): Promise<TaskDetail | null>;
+  readTaskFile(taskDir: string, relativePath: string): Promise<TaskFileText>;
   init(request: InitRequest): Promise<CliResult>;
   addDatasetTasks(datasetDir: string, taskPaths: string[]): Promise<CliResult>;
   removeDatasetTask(datasetDir: string, taskRef: string): Promise<CliResult>;

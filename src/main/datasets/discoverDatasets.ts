@@ -3,6 +3,7 @@ import path from 'node:path';
 import type { DatasetDetail, DatasetSummary, DatasetTaskEntry } from '../../shared/dataset';
 import { parseDatasetManifest } from '../../shared/datasetManifest';
 import { datasetsRoot } from '../paths';
+import { taskDirsIn } from './taskDirsIn';
 
 const DATASET_MANIFEST = 'dataset.toml';
 const TASK_CONFIG = 'task.toml';
@@ -28,19 +29,6 @@ export async function readTaskName(taskDir: string): Promise<string> {
   } catch {
     return dirName(taskDir);
   }
-}
-
-async function taskDirsIn(dir: string): Promise<string[]> {
-  const candidates: string[] = [];
-  try {
-    for (const entry of await readdir(dir, { withFileTypes: true })) {
-      if (entry.isDirectory() && !entry.name.startsWith('.')) candidates.push(path.join(dir, entry.name));
-    }
-  } catch {
-    return [];
-  }
-  const withTasks = await Promise.all(candidates.map(async (candidate) => ((await exists(path.join(candidate, TASK_CONFIG))) ? candidate : null)));
-  return withTasks.filter((candidate): candidate is string => Boolean(candidate));
 }
 
 async function localTaskEntries(dir: string): Promise<DatasetTaskEntry[]> {

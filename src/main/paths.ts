@@ -21,3 +21,8 @@ export function settingsPath(): string {
 export function ephemeralPath(): string {
   return path.join(app.getPath('userData'), 'ephemeral.json');
 }
+
+/** Tasks downloaded for registry datasets. Outside `datasets/` so they are not listed as local datasets. */
+export function registryTasksRoot(): string {
+  return path.join(dataRoot(), 'registry');
+}
