@@ -319,8 +319,8 @@ button.link:hover, a.link:hover { text-decoration: underline; }
 .task-settings { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
 .task-settings-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
 .task-settings-card h4 { margin: 0 0 6px; text-transform: capitalize; }
-.task-settings-card dl { margin: 0; display: grid; gap: 4px; font-size: 12px; }
-.task-settings-card dl > div { display: grid; grid-template-columns: minmax(90px, auto) 1fr; gap: 8px; }
+.task-settings-card dl { margin: 0; display: grid; grid-template-columns: fit-content(60%) 1fr; gap: 4px 12px; font-size: 12px; }
+.task-settings-card dl > div { display: contents; }
 .task-settings-card dt { color: var(--muted); }
 .task-settings-card dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .task-files h4 { margin: 0 0 8px; }
