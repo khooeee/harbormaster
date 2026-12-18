@@ -1,3 +1,6 @@
+import { stripTomlComment } from './stripTomlComment.ts';
+import { unquoteToml } from './unquoteToml.ts';
+
 export interface DatasetTaskRef {
   name: string;
   digest: string;
@@ -19,30 +22,6 @@ interface Section {
   kind: 'dataset' | 'task' | 'file' | 'other';
 }
 
-function unquote(raw: string): string | null {
-  const match = raw.trim().match(/^"((?:[^"\\]|\\.)*)"$/);
-  if (!match) return null;
-  return match[1].replace(/\\(.)/g, '$1');
-}
-
-function stripComment(line: string): string {
-  let inString = false;
-  let escaped = false;
-  for (let i = 0; i < line.length; i += 1) {
-    const ch = line[i];
-    if (escaped) {
-      escaped = false;
-    } else if (inString && ch === '\\') {
-      escaped = true;
-    } else if (ch === '"') {
-      inString = !inString;
-    } else if (!inString && ch === '#') {
-      return line.slice(0, i);
-    }
-  }
-  return line;
-}
-
 function splitKeyValue(line: string): [string, string] | null {
   const match = line.match(/^([A-Za-z0-9_-]+)\s*=\s*(.+)$/);
   if (!match) return null;
@@ -56,7 +35,7 @@ export function parseDatasetManifest(toml: string): DatasetManifest {
   let currentFile: DatasetFileRef | null = null;
 
   for (const rawLine of toml.split('\n')) {
-    const line = stripComment(rawLine).trim();
+    const line = stripTomlComment(rawLine).trim();
     if (!line) continue;
 
     if (line === '[dataset]') {
@@ -89,7 +68,7 @@ export function parseDatasetManifest(toml: string): DatasetManifest {
     const pair = splitKeyValue(line);
     if (!pair) continue;
     const [key, rawValue] = pair;
-    const value = unquote(rawValue);
+    const value = unquoteToml(rawValue);
     if (value == null) continue;
 
     if (section === 'dataset') {

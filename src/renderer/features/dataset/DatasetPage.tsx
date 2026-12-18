@@ -6,6 +6,7 @@ import type { RunState } from '../../../shared/runState';
 import type { DatasetTab } from '../../view';
 import { DatasetRuns } from './DatasetRuns';
 import { DatasetTasks } from './DatasetTasks';
+import { RegistryTasks } from './RegistryTasks';
 
 export function DatasetPage({
   group,
@@ -14,6 +15,7 @@ export function DatasetPage({
   onSelectTab,
   onNewRun,
   onOpenJob,
+  onOpenTask,
   onChanged,
   onStop,
   onDeleteJob,
@@ -24,6 +26,7 @@ export function DatasetPage({
   onSelectTab: (tab: DatasetTab) => void;
   onNewRun: () => void;
   onOpenJob: (path: string) => void;
+  onOpenTask: (path: string) => void;
   onChanged: () => Promise<unknown>;
   onStop: (id: string) => Promise<void>;
   onDeleteJob: (job: JobSummary) => void;
@@ -31,6 +34,8 @@ export function DatasetPage({
   const { dataset } = group;
   const { origin, source } = datasetOrigin(group);
   const version = shortDatasetVersion(source?.version ?? null);
+  const registryName = origin === 'registry' ? (source?.name ?? null) : null;
+  const hasTabs = dataset != null || registryName != null;
   const subtitle = dataset
     ? `Local ${dataset.kind} · ${dataset.path}`
     : origin === 'registry'
@@ -47,16 +52,18 @@ export function DatasetPage({
           <p className="muted dataset-path">{subtitle}</p>
         </div>
       </header>
-      {dataset && (
+      {hasTabs && (
         <nav className="page-tabs">
           <button className={tab === 'runs' ? 'active' : ''} aria-pressed={tab === 'runs'} onClick={() => onSelectTab('runs')}>Runs ({group.jobs.length})</button>
-          <button className={tab === 'tasks' ? 'active' : ''} aria-pressed={tab === 'tasks'} onClick={() => onSelectTab('tasks')}>Tasks ({dataset.taskCount})</button>
+          <button className={tab === 'tasks' ? 'active' : ''} aria-pressed={tab === 'tasks'} onClick={() => onSelectTab('tasks')}>Tasks{dataset ? ` (${dataset.taskCount})` : ''}</button>
         </nav>
       )}
-      {!dataset || tab === 'runs' ? (
+      {!hasTabs || tab === 'runs' ? (
         <DatasetRuns group={group} onNewRun={onNewRun} onOpenJob={onOpenJob} onStop={onStop} onDeleteJob={onDeleteJob} />
+      ) : dataset ? (
+        <DatasetTasks dataset={dataset} runs={runs} onChanged={onChanged} onStop={onStop} onOpenTask={onOpenTask} />
       ) : (
-        <DatasetTasks dataset={dataset} runs={runs} onChanged={onChanged} onStop={onStop} />
+        <RegistryTasks dataset={registryName!} runs={runs} onStop={onStop} onOpenTask={onOpenTask} />
       )}
     </div>
   );

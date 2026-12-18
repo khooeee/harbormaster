@@ -25,6 +25,7 @@ import { EphemeralStore } from './ephemeral';
 import { fetchDatasetVersions } from './registry/fetchDatasetVersions';
 import { listRegistryDatasets } from './registry/listRegistryDatasets';
 import { HarborRunner } from './runner/HarborRunner';
+import { registerTaskIpc } from './registerTaskIpc';
 import { readThemeSync, SettingsStore } from './settings';
 
 export function registerIpc({
@@ -144,6 +145,7 @@ export function registerIpc({
 
   ipcMain.handle('registry:list', (_event, refresh: boolean) => listRegistryDatasets(refresh));
   ipcMain.handle('registry:versions', (_event, dataset: string) => fetchDatasetVersions(dataset));
+  registerTaskIpc(runner);
 
   ipcMain.handle('datasets:init', async (_event, request: InitRequest) => {
     await mkdir(path.dirname(request.location), { recursive: true });
