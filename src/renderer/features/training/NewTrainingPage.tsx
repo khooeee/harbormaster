@@ -136,16 +136,17 @@ export function NewTrainingPage({
         </p>}
         {rlvr && <p className="form-intro">The model attempts each task, Harbor grades the attempts, and training reinforces the better ones.</p>}
         <div className="field-row">
+          {rlvr && (
+            <label>Start from
+              <select value={prior?.id ?? ''} disabled={busy} onChange={(event) => setStartFrom(event.target.value)}>
+                <option value="">Base model</option>
+                {priors.map((training) => <option key={training.id} value={training.id}>{training.id}</option>)}
+              </select>
+            </label>
+          )}
           <label>Base model<input list="base-models" value={baseModel} disabled={prior != null} onChange={(event) => setBaseModel(event.target.value)} /></label>
           <datalist id="base-models">{models.map((model) => <option key={model} value={model} />)}</datalist>
-          {rlvr
-            ? <label>Start from
-                <select value={prior?.id ?? ''} disabled={busy} onChange={(event) => setStartFrom(event.target.value)}>
-                  <option value="">Base model</option>
-                  {priors.map((training) => <option key={training.id} value={training.id}>{training.id}</option>)}
-                </select>
-              </label>
-            : <label>Times through the examples<input value={passes} onChange={(event) => setPasses(event.target.value)} /></label>}
+          {!rlvr && <label>Times through the examples<input value={passes} onChange={(event) => setPasses(event.target.value)} /></label>}
         </div>
         {rlvr && (
           <>
