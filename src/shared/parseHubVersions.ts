@@ -3,6 +3,7 @@ import type { DatasetVersion } from './datasetVersion';
 interface HubVersionRow {
   revision?: number;
   published_at?: string;
+  content_hash?: string | null;
   yanked_at?: string | null;
   tags?: { tag?: string }[];
   tasks?: { count?: number }[];
@@ -17,6 +18,7 @@ export function parseHubVersions(rows: unknown): DatasetVersion[] {
       ref: String(row.revision),
       tags: (row.tags ?? []).flatMap(({ tag }) => tag ?? []),
       publishedAt: row.published_at,
+      contentHash: row.content_hash ?? null,
     }];
   });
 }

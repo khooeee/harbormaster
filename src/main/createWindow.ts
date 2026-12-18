@@ -1,5 +1,6 @@
 import { BrowserWindow } from 'electron';
 import path from 'node:path';
+import { openLinksInBrowser } from './openLinksInBrowser';
 import { readThemeSync } from './settings';
 
 export function createWindow(): BrowserWindow {
@@ -17,6 +18,7 @@ export function createWindow(): BrowserWindow {
       sandbox: true,
     },
   });
+  openLinksInBrowser(window);
 
   if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
     void window.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL);
