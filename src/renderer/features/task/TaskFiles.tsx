@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import type { TaskFile, TaskFileText } from '../../../shared/task';
 
+const INSTRUCTION = 'instruction.md';
+
 const formatSize = (bytes: number) => (bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} KB`);
 
-/** The files in a task folder, with the picked one's text beside the list. */
+/** The files in a task folder, with the picked one's text beside the list. Opens on the instruction. */
 export function TaskFiles({ taskDir, files }: { taskDir: string; files: TaskFile[] }) {
-  const [picked, setPicked] = useState<string | null>(null);
+  const [picked, setPicked] = useState(files.some((file) => file.path === INSTRUCTION) ? INSTRUCTION : null);
   const [content, setContent] = useState<TaskFileText | null>(null);
 
   useEffect(() => {

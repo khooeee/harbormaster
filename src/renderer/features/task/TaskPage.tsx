@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { TaskDetail } from '../../../shared/task';
-import { TextPanel } from '../trial/TextPanel';
 import { TaskFiles } from './TaskFiles';
 import { TaskSettings } from './TaskSettings';
 
-/** One task: what it asks the agent, its settings, and its files. */
+/** One task: its files, opening on the instruction, and its settings. */
 export function TaskPage({ path, datasetName, onOpenDataset }: { path: string; datasetName: string | null; onOpenDataset: () => void }) {
   const [detail, setDetail] = useState<TaskDetail | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
@@ -35,9 +34,8 @@ export function TaskPage({ path, datasetName, onOpenDataset }: { path: string; d
           <p className="muted dataset-path">{detail.path}</p>
         </div>
       </header>
-      <TextPanel title="Instruction" text={detail.instruction} />
-      <TaskSettings config={detail.config} />
       <TaskFiles taskDir={detail.path} files={detail.files} />
+      <TaskSettings config={detail.config} />
     </div>
   );
 }
