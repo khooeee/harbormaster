@@ -29,7 +29,7 @@ Electron app for running Harbor benchmarks and inspecting saved job results.
 - `src/main/chat/` — saves and resumes chats, streams replies through the local model server, and handles `window.chat` requests from `src/shared/chatApi.ts`. Tests are in `src/main/chat.test.ts`.
 - `src/main/training/` — SFT with Unsloth, and RLVR. `readAttempts.ts` turns saved runs into examples. `TrainingRunner.ts` runs `worker/train.py` through `uv` on this Mac or this Linux GPU. `startRlvr.ts` starts RLVR instead: on a Mac, `worker/rlvr_mac.py` serves the model, runs fresh Harbor attempts, and takes a GRPO step; on a Linux GPU or over SSH, `worker/rlvr_cuda.py` runs vLLM, OpenEnv Harbor, and TRL. `RemoteJobs.ts` and `worker/remote.py` run the same scripts over SSH. `ModelServer.ts` serves the result behind `startModelProxy.ts` (MLX-LM on Mac, vLLM on CUDA) so Harbor and chat can use it. Older trainings still load with MLX-LM.
 - `src/main/registry/` — public dataset list from Harbor Hub (cached), a dataset's versions from the Hub or the legacy registry, and downloading a dataset's tasks with `harbor download` (`downloadRegistryTasks.ts`, `listRegistryTasks.ts`).
-- `src/main/tasks/`, `src/main/registerTaskIpc.ts` — reading one task folder for the task page: its instruction, `task.toml`, and files. Reads stay inside the Skipper data folder.
+- `src/main/tasks/`, `src/main/registerTaskIpc.ts` — reading one task folder for the task page: its `task.toml` and files. Reads stay inside the Skipper data folder.
 - `src/main/settings.ts`, `src/main/ephemeral.ts`, `src/main/paths.ts` — persisted app settings, ephemeral UI state (`ephemeral.json`), and the data folder paths.
 - `src/main/prepareDataFolder.ts` — starts `~/skipper/datasets` with a copy of the samples on first launch.
 - `src/main/shellEnv/` — the user's login shell environment, which every `harbor` command runs with so it finds Docker and API keys when the app starts from the Dock.
@@ -54,7 +54,7 @@ Electron app for running Harbor benchmarks and inspecting saved job results.
 - `src/renderer/features/chat/` — the Chats list and model picker on a training, the conversation page and its styles.
 - `src/renderer/features/registry/` — registry dataset browser shown in the run form.
 - `src/renderer/features/dataset/` — dataset page (Runs and Tasks tabs), new dataset/task form, and Harbor CLI actions. A registry dataset's Tasks tab is `RegistryTasks.tsx`.
-- `src/renderer/features/task/`, `src/shared/parseTaskToml.ts` — the task page opened from either Tasks tab: instruction, settings from `task.toml`, and a file viewer.
+- `src/renderer/features/task/`, `src/shared/parseTaskToml.ts` — the task page opened from either Tasks tab: a file viewer that opens on the instruction, then settings from `task.toml`.
 - `src/renderer/styles.css` — app styles.
 
 ## Conventions

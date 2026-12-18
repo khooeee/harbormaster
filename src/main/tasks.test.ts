@@ -19,11 +19,10 @@ async function makeTask(t: test.TestContext): Promise<string> {
   return dir;
 }
 
-test('readTaskDetail reads the instruction, settings, and visible files', async (t) => {
+test('readTaskDetail reads the settings and visible files', async (t) => {
   const dir = await makeTask(t);
   const detail = await readTaskDetail(dir);
   assert.equal(detail?.name, 'acme/hello');
-  assert.equal(detail?.instruction, 'Say hello.\n');
   assert.deepEqual(detail?.config.map((section) => section.name), ['task', 'metadata']);
   assert.deepEqual(detail?.files.map((file) => file.path), ['instruction.md', 'task.toml', 'tests/data.bin', 'tests/test.sh']);
 });

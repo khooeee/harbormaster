@@ -22,7 +22,6 @@ export interface TaskFile {
 export interface TaskDetail {
   name: string;
   path: string;
-  instruction: string | null;
   config: TomlSection[];
   files: TaskFile[];
 }
