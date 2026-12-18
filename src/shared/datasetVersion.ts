@@ -6,4 +6,6 @@ export interface DatasetVersion {
   tags: string[];
   /** Null for the legacy registry, which does not record it. */
   publishedAt: string | null;
+  /** The digest a run records as `sha256:<hash>`. Null for the legacy registry. */
+  contentHash: string | null;
 }

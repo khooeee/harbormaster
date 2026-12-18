@@ -1,14 +1,18 @@
 import type { DatasetGroup } from '../../../shared/datasetGroup';
+import { datasetOrigin } from '../../../shared/datasetOrigin';
 import { formatDateTime } from '../../../shared/formatDateTime';
 import type { JobSummary } from '../../../shared/jobSummary';
 import { runLabel } from '../../../shared/runLabel';
 import { ContextMenu } from '../../ContextMenu';
 import { useContextMenu } from '../../useContextMenu';
 import { RunStatusCard } from '../run/RunStatusCard';
+import { useDatasetVersions } from '../run/useDatasetVersions';
+import { RunVersionCell } from './RunVersionCell';
 
-function shortVersion(version: string | null): string {
-  if (!version) return '—';
-  return version.startsWith('sha256:') ? version.slice(7, 15) : version;
+/** The Harbor Hub name (`org/name`) of a registry dataset, or null. */
+function hubName(group: DatasetGroup): string | null {
+  const { origin, source } = datasetOrigin(group);
+  return origin === 'registry' && source?.name?.includes('/') ? source.name : null;
 }
 
 /** Compares every saved run of a dataset, with logs for runs started this session. */
@@ -27,6 +31,7 @@ export function DatasetRuns({
 }) {
   const { menu, openMenu, closeMenu } = useContextMenu();
   const { jobs, runs } = group;
+  const { versions } = useDatasetVersions(hubName(group));
   return (
     <>
       <div className="form-actions">
@@ -50,7 +55,7 @@ export function DatasetRuns({
                 >
                   <td title={job.model ?? undefined}>{job.model ? runLabel(job) : '—'}</td>
                   <td>{job.agent ?? '—'}</td>
-                  <td>{shortVersion(job.source.version)}</td>
+                  <RunVersionCell source={job.source} versions={versions} />
                   <td>{job.score}</td>
                   <td>{job.graded > 0 ? `${Math.round((job.passed / job.graded) * 100)}%` : '—'}</td>
                   <td><span className={`badge status-${job.status}`}>{job.status}</span></td>

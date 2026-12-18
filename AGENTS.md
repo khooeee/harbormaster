@@ -20,7 +20,7 @@ Electron app for running Harbor benchmarks and inspecting saved job results.
 - `samples/` — runnable Harbor benchmark definitions, shipped with the app and copied into `~/skipper/datasets` when that folder does not exist yet. `jobs/` folders inside are gitignored.
 - `~/skipper/datasets/` — all datasets and their Harbor job output, outside the repo; the app monitors it for saved runs. `SKIPPER_DATA_ROOT` replaces `~/skipper`. A `datasets/` folder in the repo is gitignored.
 - `assets/` — app icon: `icon.svg` is the source, `icon.png` is the dev Dock icon, `icon.icns` is the packaged icon. The SVG uses lighting filters, so render it with Chromium.
-- `src/main.ts`, `src/main/createWindow.ts`, `src/main/registerIpc.ts`, `src/main/applyDevDockIcon.ts`, `src/main/showTooltipsImmediately.ts` — Electron entry, window, IPC handlers, dev Dock icon, and instant native tooltips.
+- `src/main.ts`, `src/main/createWindow.ts`, `src/main/registerIpc.ts`, `src/main/applyDevDockIcon.ts`, `src/main/showTooltipsImmediately.ts`, `src/main/openLinksInBrowser.ts` — Electron entry, window, IPC handlers, dev Dock icon, instant native tooltips, and opening web links in the browser.
 - `src/main/harbor/` — Harbor job discovery and parsers for `config.json`, `result.json`, `lock.json`, trial results, trajectories, and log tails. `deleteJobs.ts` guards and removes job folders.
 - `src/main/runner/` — `harbor` CLI resolution and `harbor run` / `harbor jobs resume` / ad-hoc CLI process management.
 - `src/main/datasets/` — dataset and task discovery under `datasets/` (task.toml/dataset.toml scanning), short-lived `harbor` CLI commands (init/add/remove/sync), and dataset folder deletion (`deleteDataset.ts`, `datasets/` only).

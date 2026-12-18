@@ -12,9 +12,9 @@ function row(revision: number, patch: Record<string, unknown> = {}) {
 }
 
 test('reads hub versions by revision, with their tags', () => {
-  assert.deepEqual(parseHubVersions([row(2, { tags: [{ tag: 'latest' }, { tag: 'v1.2' }] }), row(1)]), [
-    { ref: '2', tags: ['latest', 'v1.2'], publishedAt: PUBLISHED },
-    { ref: '1', tags: [], publishedAt: PUBLISHED },
+  assert.deepEqual(parseHubVersions([row(2, { tags: [{ tag: 'latest' }, { tag: 'v1.2' }], content_hash: 'abcd' }), row(1)]), [
+    { ref: '2', tags: ['latest', 'v1.2'], publishedAt: PUBLISHED, contentHash: 'abcd' },
+    { ref: '1', tags: [], publishedAt: PUBLISHED, contentHash: null },
   ]);
 });
 
@@ -33,6 +33,6 @@ test('rejects responses that are not lists', () => {
 });
 
 test('labels versions', () => {
-  assert.equal(datasetVersionLabel({ ref: '4', tags: ['v1.2'], publishedAt: PUBLISHED }), `r4 · v1.2 · ${formatDate(PUBLISHED)}`);
-  assert.equal(datasetVersionLabel({ ref: '1.0', tags: [], publishedAt: null }), '1.0');
+  assert.equal(datasetVersionLabel({ ref: '4', tags: ['v1.2'], publishedAt: PUBLISHED, contentHash: null }), `r4 · v1.2 · ${formatDate(PUBLISHED)}`);
+  assert.equal(datasetVersionLabel({ ref: '1.0', tags: [], publishedAt: null, contentHash: null }), '1.0');
 });

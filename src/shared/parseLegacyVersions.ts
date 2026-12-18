@@ -6,5 +6,5 @@ export function parseLegacyVersions(rows: unknown): DatasetVersion[] {
   return (rows as ({ version?: string } | null)[])
     .flatMap((row) => row?.version ?? [])
     .sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))
-    .map((ref) => ({ ref, tags: [], publishedAt: null }));
+    .map((ref) => ({ ref, tags: [], publishedAt: null, contentHash: null }));
 }

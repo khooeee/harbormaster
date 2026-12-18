@@ -11,7 +11,7 @@ export async function fetchDatasetVersions(dataset: string): Promise<DatasetVers
   }
   return parseHubVersions(await queryRegistry('hub', 'dataset_version', {
     select:
-      'revision,published_at,yanked_at,tags:dataset_version_tag(tag),tasks:dataset_version_task(count),' +
+      'revision,published_at,yanked_at,content_hash,tags:dataset_version_tag(tag),tasks:dataset_version_task(count),' +
       'package:package_id!inner(org:org_id!inner(name))',
     'package.type': 'eq.dataset',
     'package.name': `eq.${name}`,
