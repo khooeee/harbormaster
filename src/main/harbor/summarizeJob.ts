@@ -4,7 +4,7 @@ import type { JobSummary } from '../../shared/jobSummary';
 import type { DatasetSource } from '../../shared/datasetSource';
 import { jobsFolder } from '../../shared/jobsFolder';
 import { readJsonFile } from './jsonFile';
-import type { HarborJobConfig, HarborJobResult } from './jobJson';
+import type { HarborJobConfig, HarborJobResult, HarborLock } from './jobJson';
 import { num, text } from './unknown';
 
 function rewardCounts(evals: Record<string, { reward_stats?: { reward?: Record<string, string[]> } }> | undefined): { passed: number; graded: number } {
@@ -18,6 +18,15 @@ function rewardCounts(evals: Record<string, { reward_stats?: { reward?: Record<s
     }
   }
   return { passed, graded };
+}
+
+function taskCount(lock: HarborLock | null): number | null {
+  const names = new Set<string>();
+  for (const trial of lock?.trials ?? []) {
+    const name = text(trial?.task?.name);
+    if (name) names.add(name);
+  }
+  return lock ? names.size : null;
 }
 
 function datasetLabel(config: HarborJobConfig | null): string | null {
@@ -39,9 +48,10 @@ function datasetSource(config: HarborJobConfig | null): DatasetSource {
 }
 
 export async function summarizeJobDir(jobPath: string): Promise<JobSummary | null> {
-  const [config, result] = await Promise.all([
+  const [config, result, lock] = await Promise.all([
     readJsonFile<HarborJobConfig>(path.join(jobPath, 'config.json')),
     readJsonFile<HarborJobResult>(path.join(jobPath, 'result.json')),
+    readJsonFile<HarborLock>(path.join(jobPath, 'lock.json')),
   ]);
   if (!config && !result) return null;
 
@@ -86,6 +96,7 @@ export async function summarizeJobDir(jobPath: string): Promise<JobSummary | nul
     cancelled,
     pending,
     total,
+    tasks: taskCount(lock),
     graded,
     completed,
     inputTokens: num(stats?.n_input_tokens),

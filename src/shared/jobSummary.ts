@@ -22,6 +22,8 @@ export interface JobSummary {
   cancelled: number;
   pending: number;
   total: number;
+  /** Distinct tasks the job covers; null when its lock file is unreadable. */
+  tasks: number | null;
   graded: number;
   completed: number;
   inputTokens: number | null;
