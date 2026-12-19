@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
-import type { TaskFile, TaskFileText } from '../../../shared/task';
+import { lazy, Suspense, useState } from 'react';
+import type { TaskFile } from '../../../shared/task';
 import { TASK_FILE_LIST_DEFAULT_WIDTH } from '../../../shared/taskFileListWidth';
 import { PanelResizer } from '../../PanelResizer';
 import { useFileListWidth } from './useFileListWidth';
 
 const INSTRUCTION = 'instruction.md';
+const TaskFilePreview = lazy(() => import('./TaskFilePreview'));
 
 const formatSize = (bytes: number) => (bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} KB`);
 
@@ -12,20 +13,6 @@ const formatSize = (bytes: number) => (bytes < 1024 ? `${bytes} B` : `${(bytes /
 export function TaskFiles({ taskDir, files }: { taskDir: string; files: TaskFile[] }) {
   const { viewer, width, resize } = useFileListWidth();
   const [picked, setPicked] = useState(files.some((file) => file.path === INSTRUCTION) ? INSTRUCTION : null);
-  const [content, setContent] = useState<TaskFileText | null>(null);
-
-  useEffect(() => {
-    setContent(null);
-    if (!picked) return;
-    let live = true;
-    window.harbor.readTaskFile(taskDir, picked).then(
-      (next) => live && setContent(next),
-      (reason: unknown) => live && setContent({ reason: reason instanceof Error ? reason.message : String(reason) }),
-    );
-    return () => {
-      live = false;
-    };
-  }, [taskDir, picked]);
 
   return (
     <section className="task-files">
@@ -42,12 +29,12 @@ export function TaskFiles({ taskDir, files }: { taskDir: string; files: TaskFile
           ))}
         </ul>
         <PanelResizer width={width} onResize={resize} defaultWidth={TASK_FILE_LIST_DEFAULT_WIDTH} />
-        {!picked ? (
-          <p className="muted">Pick a file to read it.</p>
-        ) : !content ? null : 'text' in content ? (
-          <pre>{content.text}</pre>
+        {picked ? (
+          <Suspense fallback={null}>
+            <TaskFilePreview key={picked} taskDir={taskDir} path={picked} />
+          </Suspense>
         ) : (
-          <p className="muted">{content.reason}</p>
+          <p className="muted">Pick a file to read it.</p>
         )}
       </div>
     </section>

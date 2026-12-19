@@ -54,7 +54,7 @@ Electron app for running Harbor benchmarks and inspecting saved job results.
 - `src/renderer/features/chat/` — the Chats list and model picker on a training, the conversation page and its styles.
 - `src/renderer/features/registry/` — registry dataset browser shown in the run form.
 - `src/renderer/features/dataset/` — dataset page (Runs and Tasks tabs), new dataset/task form, and Harbor CLI actions. A registry dataset's Tasks tab is `RegistryTasks.tsx`.
-- `src/renderer/features/task/`, `src/shared/parseTaskToml.ts` — the task page opened from either Tasks tab: a file viewer that opens on the instruction, then settings from `task.toml`.
+- `src/renderer/features/task/`, `src/shared/parseTaskToml.ts` — the task page opened from either Tasks tab. The file viewer opens on the instruction, with syntax highlighting from `highlightTaskFile.ts` and `taskFilePreview.css`. Settings come from `task.toml`.
 - `src/renderer/styles.css` — app styles.
 
 ## Conventions
