@@ -9,6 +9,7 @@ import { harborRunArgs } from '../../shared/harborRunArgs';
 import { harborRunEnv } from '../../shared/harborRunEnv';
 import type { DatasetSource } from '../../shared/datasetSource';
 import { requestSource } from '../../shared/requestSource';
+import { runFailureMessage } from '../../shared/runFailureMessage';
 import type { RunRequest } from '../../shared/runRequest';
 import type { RunState } from '../../shared/runState';
 import { tailText } from '../../shared/tailText';
@@ -103,7 +104,11 @@ export class HarborRunner {
       state.exitCode = code;
       state.signal = signal;
       state.finishedAt = new Date().toISOString();
-      state.status = run.stopRequested || signal === 'SIGINT' ? 'stopped' : 'exited';
+      state.status = state.status === 'error' ? 'error' : run.stopRequested || signal === 'SIGINT' ? 'stopped' : 'exited';
+      if (state.status === 'exited' && code !== 0) {
+        state.status = 'error';
+        state.error = runFailureMessage(state.log, code, signal);
+      }
       this.emitState(state);
       this.emitJobsChanged();
     });

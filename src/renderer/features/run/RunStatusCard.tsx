@@ -10,7 +10,7 @@ export function RunStatusCard({ run, onStop }: { run: RunState; onStop: (id: str
       </header>
       <pre className="run-command">{run.command.join(' ')}</pre>
       {run.error && <p className="error">{run.error}</p>}
-      <details>
+      <details open={run.status === 'error'}>
         <summary>Log</summary>
         <pre className="run-log">{run.log || 'No output yet.'}</pre>
       </details>
