@@ -3,8 +3,6 @@ import { datasetOrigin } from '../../../shared/datasetOrigin';
 import { formatDateTime } from '../../../shared/formatDateTime';
 import type { JobSummary } from '../../../shared/jobSummary';
 import { runLabel } from '../../../shared/runLabel';
-import { ContextMenu } from '../../ContextMenu';
-import { useContextMenu } from '../../useContextMenu';
 import { RunStatusCard } from '../run/RunStatusCard';
 import { useDatasetVersions } from '../run/useDatasetVersions';
 import { RunVersionCell } from './RunVersionCell';
@@ -29,7 +27,6 @@ export function DatasetRuns({
   onStop: (id: string) => Promise<void>;
   onDeleteJob: (job: JobSummary) => void;
 }) {
-  const { menu, openMenu, closeMenu } = useContextMenu();
   const { jobs, runs } = group;
   const { versions } = useDatasetVersions(hubName(group));
   return (
@@ -41,17 +38,13 @@ export function DatasetRuns({
         <section className="task-table">
           <table>
             <thead>
-              <tr><th>Model</th><th>Agent</th><th>Version</th><th>Score</th><th>Pass rate</th><th>Status</th><th>Cost</th><th>Started</th></tr>
+              <tr><th>Model</th><th>Agent</th><th>Version</th><th>Score</th><th>Pass rate</th><th>Status</th><th>Cost</th><th>Started</th><th></th></tr>
             </thead>
             <tbody>
               {jobs.map((job) => (
                 <tr
                   key={job.path}
                   onClick={() => onOpenJob(job.path)}
-                  onContextMenu={(event) => {
-                    if (job.status === 'running') return;
-                    openMenu(event, [{ label: 'Delete run…', danger: true, onSelect: () => onDeleteJob(job) }]);
-                  }}
                 >
                   <td title={job.model ?? undefined}>{job.model ? runLabel(job) : '—'}</td>
                   <td>{job.agent ?? '—'}</td>
@@ -61,6 +54,11 @@ export function DatasetRuns({
                   <td><span className={`badge status-${job.status}`}>{job.status}</span></td>
                   <td>{job.costUsd != null ? `$${job.costUsd.toFixed(2)}` : '—'}</td>
                   <td>{formatDateTime(job.startedAt)}</td>
+                  <td className="row-actions">
+                    {job.status !== 'running' && (
+                      <button className="link" onClick={(event) => { event.stopPropagation(); onDeleteJob(job); }}>Delete</button>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -75,7 +73,6 @@ export function DatasetRuns({
           {runs.slice(0, 5).map((run) => <RunStatusCard key={run.id} run={run} onStop={onStop} />)}
         </section>
       )}
-      {menu && <ContextMenu x={menu.x} y={menu.y} items={menu.items} onClose={closeMenu} />}
     </>
   );
 }
