@@ -28,7 +28,7 @@ export function RunPanel({
   // Runs saved without a dataset or path leave nothing to fix the form to.
   const [fixed] = useState(group != null && Boolean(target.dataset || target.path));
   const { mode, dataset, path: taskPath } = target;
-  const [taskLimit, setTaskLimit] = useState('20');
+  const [taskLimit, setTaskLimit] = useState('');
   const [attempts, setAttempts] = useState('1');
   const [concurrency, setConcurrency] = useState('2');
   const [agent, setAgent] = useState(preset?.agent ?? 'terminus-2');
