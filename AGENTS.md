@@ -44,7 +44,7 @@ Electron app for running Harbor benchmarks and inspecting saved job results.
 - `src/renderer/ContextMenu.tsx`, `src/renderer/useContextMenu.ts` — right-click menus on sidebar rows and run tables.
 - `src/renderer/CopyButton.tsx` — copy icon button that shows a check once copied.
 - `src/renderer/useHarborData.ts`, `src/renderer/useJobDetail.ts` — data loaded from the main process.
-- `src/renderer/useSidebarWidth.ts`, `src/renderer/useInspectorWidth.ts`, `src/renderer/PanelResizer.tsx` — resizable sidebar and trial inspector widths, persisted in `ephemeral.json`.
+- `src/renderer/useSidebarWidth.ts`, `src/renderer/useInspectorWidth.ts`, `src/renderer/features/task/useFileListWidth.ts`, `src/renderer/PanelResizer.tsx` — resizable sidebar, trial inspector, and task file list widths, persisted in `ephemeral.json`.
 - `src/renderer/features/sidebar/` — the list of datasets, the list of trainings, and their menus. A dataset's runs are on its page, in `features/dataset/DatasetRuns.tsx`.
 - `src/renderer/features/history/`, `src/shared/pageHistory.ts` — back and forward buttons above every page, their shortcuts, and the list of visited pages. Open pages with `visit` so Back can return.
 - `src/renderer/features/job/` — job header, task table, and trial inspector.

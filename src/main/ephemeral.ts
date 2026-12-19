@@ -27,6 +27,7 @@ export class EphemeralStore {
       this.state = {
         sidebarWidth: typeof parsed.sidebarWidth === 'number' ? parsed.sidebarWidth : undefined,
         inspectorWidth: typeof parsed.inspectorWidth === 'number' ? parsed.inspectorWidth : undefined,
+        taskFileListWidth: typeof parsed.taskFileListWidth === 'number' ? parsed.taskFileListWidth : undefined,
       };
     } catch {
       this.state = DEFAULT_STATE;
