@@ -30,7 +30,7 @@ export function RunPanel({
   const { mode, dataset, path: taskPath } = target;
   const [taskLimit, setTaskLimit] = useState('');
   const [attempts, setAttempts] = useState('1');
-  const [concurrency, setConcurrency] = useState('2');
+  const [concurrency, setConcurrency] = useState('1');
   const [agent, setAgent] = useState(preset?.agent ?? 'terminus-2');
   const [model, setModel] = useState(preset?.model ?? 'openai/qwen4-35b');
   const [apiBase, setApiBase] = useState(preset?.apiBase ?? 'http://localhost:9931/v1');
@@ -70,7 +70,7 @@ export function RunPanel({
     setApiKey('dummy');
     setModelInfo(MODEL_INFO);
     setDockerPlatform(true);
-    setConcurrency('2');
+    setConcurrency('1');
   };
 
   const pickJobsDir = async () => {
