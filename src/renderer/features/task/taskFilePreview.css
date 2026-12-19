@@ -1,0 +1,6 @@
+.task-files .token:is(.comment, .prolog, .doctype, .shebang) { color: var(--muted); }
+.task-files .token:is(.keyword, .operator, .tag, .deleted) { color: light-dark(#b42342, #ff8895); }
+.task-files .token:is(.function, .class-name, .builtin, .title) { color: light-dark(#6941b8, #c8a5ff); }
+.task-files .token:is(.number, .boolean, .constant, .property, .key, .attr-name) { color: light-dark(#075bb5, #79c0ff); }
+.task-files .token:is(.variable, .regex, .selector, .code-language) { color: light-dark(#944300, #ffb86b); }
+.task-files .token:is(.string, .attr-value, .char, .url, .code-snippet, .inserted) { color: light-dark(#09694d, #82dcb1); }
