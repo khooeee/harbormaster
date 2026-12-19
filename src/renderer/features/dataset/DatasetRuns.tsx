@@ -38,7 +38,7 @@ export function DatasetRuns({
         <section className="task-table">
           <table>
             <thead>
-              <tr><th>Model</th><th>Agent</th><th>Version</th><th>Score</th><th>Pass rate</th><th>Status</th><th>Cost</th><th>Started</th><th></th></tr>
+              <tr><th>Model</th><th>Agent</th><th>Version</th><th>Tasks</th><th>Score</th><th>Pass rate</th><th>Status</th><th>Cost</th><th>Started</th><th></th></tr>
             </thead>
             <tbody>
               {jobs.map((job) => (
@@ -49,6 +49,7 @@ export function DatasetRuns({
                   <td title={job.model ?? undefined}>{job.model ? runLabel(job) : '—'}</td>
                   <td>{job.agent ?? '—'}</td>
                   <RunVersionCell source={job.source} versions={versions} />
+                  <td>{job.tasks ?? '—'}</td>
                   <td>{job.score}</td>
                   <td>{job.graded > 0 ? `${Math.round((job.passed / job.graded) * 100)}%` : '—'}</td>
                   <td><span className={`badge status-${job.status}`}>{job.status}</span></td>
