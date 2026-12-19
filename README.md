@@ -18,7 +18,11 @@ sudo apt install ./skipper_*_amd64.deb
 
 ## Prerequisites
 
-Skipper runs benchmarks with the [Harbor](https://github.com/harbor-framework/harbor) CLI. Install `harbor`, and start Docker before a run that uses it.
+Skipper runs benchmarks with the [Harbor](https://github.com/harbor-framework/harbor) CLI. Install it with [uv](https://docs.astral.sh/uv/) (or `pip install harbor`), and start Docker before a run that uses it:
+
+```sh
+uv tool install harbor
+```
 
 Training a model needs [uv](https://docs.astral.sh/uv/). On a Mac it uses Apple Silicon. On Linux it needs an NVIDIA GPU. A Mac can also train on a remote Linux GPU over SSH.
 
