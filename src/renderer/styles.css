@@ -323,11 +323,13 @@ button.link:hover, a.link:hover { text-decoration: underline; }
 .task-settings-card dl > div { display: contents; }
 .task-settings-card dt { color: var(--muted); }
 .task-settings-card dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.task-files { min-width: 0; }
 .task-files h4 { margin: 0 0 8px; }
-.task-files-body { display: grid; grid-template-columns: minmax(180px, 260px) 1fr; gap: 10px; align-items: start; }
-.task-files-body > p { margin: 0; }
-.task-files-body pre { margin: 0; font-size: 12px; max-height: 600px; }
-.task-files ul { list-style: none; margin: 0; padding: 4px; display: grid; gap: 2px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; max-height: 600px; overflow: auto; }
+.task-files-body { display: grid; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.task-files-body > :is(ul, pre, p) { margin: 0; max-height: 600px; overflow: auto; }
+.task-files-body > p { padding: 10px; }
+.task-files-body pre { font-size: 12px; border: 0; border-radius: 0; background: light-dark(var(--panel), var(--bg)); }
+.task-files ul { list-style: none; padding: 4px; display: grid; align-content: start; gap: 2px; }
 .task-files li button { width: 100%; display: flex; justify-content: space-between; gap: 8px; padding: 5px 8px; border: 0; background: transparent; font-size: 12px; text-align: left; }
 .task-files li button span:first-child { overflow-wrap: anywhere; }
 .task-files li button span:last-child { flex: none; }
